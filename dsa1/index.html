@@ -435,7 +435,23 @@ function md(s){
  }).join('');
 }
 const KEY='dsa1.public.v1', letters='ABCD';
-const empty=()=>({v:1,log:{},stars:[],session:null});
+// Keep permanent answer sheets separate from temporary drills and single-question variants.
+const sheetKeys=new Map();
+function registerSheet(key,title,list){
+ if(list.length)sheetKeys.set(JSON.stringify([title,...list.map(q=>q.id)]),key);
+}
+for(const [k,[name]] of Object.entries(sets))registerSheet(k,name,group(k));
+registerSheet('route','重点复习',route);
+for(const [k,t] of Object.entries(topics)){
+ registerSheet('topic-'+k,t.name,byTopic(k));
+ registerSheet('focus-'+k,t.name,byTopic(k).filter(q=>q.focus&&q.review));
+}
+const sheetKey=s=>s&&sheetKeys.get(JSON.stringify([s.title,...s.ids]));
+const empty=()=>({v:1,log:{},stars:[],session:null,sheets:{}});
+function remember(data){
+ const root=data.session?.parent||data.session,key=sheetKey(root);
+ if(key)data.sheets[key]=root;
+}
 let state=empty(),canSave=true;
 function restore(x){
  if(x?.v!==1 || !Array.isArray(x.stars)|| !x.log || typeof x.log!=='object')throw Error('格式错误');
@@ -454,10 +470,30 @@ function restore(x){
   return {ids:s.ids,answers,pos:Number.isInteger(s.pos)&&s.ids[s.pos]?s.pos:0,title:String(s.title).slice(0,64),parent:cleanSession(s.parent,d+1)};
  }
  res.session=cleanSession(x.session);
+ if(x.sheets){
+  for(const saved of Object.values(x.sheets)){
+   const sheet=cleanSession(saved),key=sheetKey(sheet);
+   if(key&&!sheet.parent)res.sheets[key]=sheet;
+  }
+ }else{
+  // Old versions stored only one session. Keep its exact choices and recover
+  // missing entries from the last answer, without counting any new attempts.
+  const root=res.session?.parent||res.session;
+  for(const [signature,key] of sheetKeys){
+   if(!sets[key]&&key!=='route'&&key!==sheetKey(root))continue;
+   const [title,...ids]=JSON.parse(signature);
+   const sheet=key===sheetKey(root)?root:{title,ids,pos:0,answers:{},parent:null};
+   for(const id of ids)if(res.log[id])sheet.answers[id]??=res.log[id].last;
+   if(!Object.keys(sheet.answers).length)continue;
+   if(sheet!==root)sheet.pos=Math.max(0,ids.findIndex(id=>sheet.answers[id]===undefined));
+   res.sheets[key]=sheet;
+  }
+ }
+ remember(res);
  return res;
 }
 try{const raw=localStorage.getItem(KEY);if(raw)state=restore(JSON.parse(raw))}catch{canSave=false}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));canSave=true}catch{canSave=false;toast('当前浏览器无法保存记录，请在离开前导出备份。')}}
+function save(){remember(state);try{localStorage.setItem(KEY,JSON.stringify(state));canSave=true}catch{canSave=false;toast('当前浏览器无法保存记录，请在离开前导出备份。')}}
 const record=q=>state.log[q.id],done=q=>!!record(q),good=q=>done(q)&&record(q).last===q.correct,wrong=q=>done(q)&&!good(q),starred=q=>state.stars.includes(q.id);
 const ratio=(n,d)=>d?Math.round(n*100/d)+'%':'—';
 function summary(list){
@@ -577,15 +613,19 @@ function download(){
  link.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));
  link.download='DSA1-复习记录-'+new Date().toISOString().slice(0,10)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
 }
-function start(list,name,pos=null,child=false){
+function start(list,name,pos=null,child=false,fresh=false){
  if(!list.length)return;
- const old=child?state.session:(state.session?.parent||state.session);
+ const old=state.session?.parent||state.session;
  if(!child&&page!=='quiz'&&page!=='result')prevPage=page;
- let parent=child&&old?(old.parent||old):null;
- if(!child&&old&&old.title===name&&old.ids.length===list.length&&old.ids.every((id,i)=>list[i].id===id)&&Object.keys(old.answers).length<list.length){
-  if(pos!==null)old.pos=pos;state.session=old;save();go('quiz');return;
- }
- state.session={ids:list.map(q=>q.id),pos:pos??0,title:name,answers:{},parent};
+ const session={ids:list.map(q=>q.id),pos:pos??0,title:name,answers:{},parent:child?old:null};
+ const key=sheetKey(session);
+ if(!child&&!fresh&&key&&state.sheets[key]){
+  state.session=state.sheets[key];
+  if(pos!==null)state.session.pos=pos;
+ }else if(!child&&!fresh&&!key&&old&&old.title===name&&old.ids.length===list.length&&old.ids.every((id,i)=>list[i].id===id)&&Object.keys(old.answers).length<list.length){
+  state.session=old;
+  if(pos!==null)old.pos=pos;
+ }else state.session=session;
  save();go('quiz');
 }
 const current=()=>Q[state.session.ids[state.session.pos]];
@@ -621,21 +661,22 @@ function quiz(){
  const s=state.session,q=current(),selected=answer(),locked=selected!==undefined,progress=Object.keys(s.answers).length,complete=progress===s.ids.length;
  const mark=starred(q),meta=q.review?'教师原题':q.group==='OLD'?'历史错题':q.group==='V'?'专项变式':'分级新题';
  const paper=q.paper?'<div class="paper">原卷第 '+q.paper[0]+' 题 · '+q.paper[2]+' 人中至少 '+q.paper[1]+' 人答错</div>':'';
- const navtitle=row('<h2>'+esc(s.title)+'</h2>',btn(s.parent?'parent':'nav:'+prevPage,s.parent?'返回上组题':'退出练习','secondary small'));
+ const navtitle=row('<h2>'+esc(s.title)+'</h2>',s.parent?'<small>来自 '+source(Q[s.parent.ids[s.parent.pos]])+'</small>':btn('nav:'+prevPage,'退出练习','secondary small'));
  const opts=q.options.map((o,i)=>{
  const checked=locked?selected===i:choice===i;
  const type=locked?(i===q.correct?'right':checked?'bad':''):checked?'chosen':'';
  return btn('choose:'+i,'<b>'+letters[i]+'</b><span>'+inline(o)+'</span>'+(type==='right'?icon('check'):type==='bad'?icon('close'):''),'option '+type,'aria-pressed="'+checked+'" '+(locked?'disabled':''));
  }).join('');
  const next=s.pos<s.ids.length-1?'下一题':complete?'本组总结':'继续未答题';
- const foot='<div class="qfoot">'+btn('back','上一题','secondary',s.pos===0?'disabled':'')+
- (locked?btn(s.parent?'parent':'next',s.parent?'返回上组题':next,'primary'):btn('submit','提交答案','primary',choice<0?'disabled':''))+'</div>';
- const grid=s.ids.map((id,i)=>btn('jump:'+i,String(i+1),'tile '+(id===q.id?'current ':'')+(s.answers[id]===undefined?'':s.answers[id]===Q[id].correct?'yes':'no'),'aria-label="第 '+(i+1)+' 题"')).join('');
+ const foot='<div class="qfoot">'+(s.parent?btn('parent','返回原练习',locked?'primary':'secondary'):btn('back','上一题','secondary',s.pos===0?'disabled':''))+
+ (locked?(s.parent?'':btn('next',next,'primary')):btn('submit','提交答案','primary',choice<0?'disabled':''))+'</div>';
+ const sheet=s.parent||s,answered=Object.keys(sheet.answers).length;
+ const grid=sheet.ids.map((id,i)=>btn('jump:'+i,String(i+1),'tile '+(i===sheet.pos?'current ':'')+(sheet.answers[id]===undefined?'':sheet.answers[id]===Q[id].correct?'yes':'no'),'aria-label="第 '+(i+1)+' 题"')).join('');
  main.innerHTML='<div class="quizTitle">'+navtitle+'</div><div class="columns test"><article class="panel question">'+
  row('<div class="metas">'+pill(meta,q.review?0:1)+'<b>'+source(q)+'</b>'+(q.focus?pill('重点',2):'')+'</div>',btn('star',icon('bookmark',19)+(mark?'已收藏':'收藏'),'bookmark '+(mark?'marked':'')))+paper+
- '<div class="markdown stem" lang="'+(q.review?'en':'zh-CN')+'">'+md(q.stem)+'</div><div class="opts">'+opts+'</div>'+foot+(locked?review(q,selected)+(s.parent?'':row(btn('retry','重做本题','text'),btn('next',next,'primary'))):'')+
- '</article><div class="side"><section class="panel sheet">'+title('答题卡','<small>'+progress+' / '+s.ids.length+'</small>')+bar(ratio(progress,s.ids.length))+'<div class="gridnums">'+grid+'</div><div class="legend"><span>未答</span><span>正确</span><span>错误</span></div>'+
- (s.parent?btn('parent','返回原练习','sub stretch'):btn('result',complete?'查看本组总结':'查看进度','sub stretch'))+'</section>'+
+ '<div class="markdown stem" lang="'+(q.review?'en':'zh-CN')+'">'+md(q.stem)+'</div><div class="opts">'+opts+'</div>'+foot+(locked?review(q,selected)+btn('retry','重做本题','text'):'')+
+ '</article><div class="side"><section class="panel sheet">'+title(s.parent?'原练习答题卡':'答题卡','<small>'+answered+' / '+sheet.ids.length+'</small>')+bar(ratio(answered,sheet.ids.length))+'<div class="gridnums">'+grid+'</div><div class="legend"><span>未答</span><span>正确</span><span>错误</span></div>'+
+ (s.parent?'<small>加练单独计分，点题号返回原练习。</small>':btn('result',complete?'查看本组总结':'查看进度','sub stretch'))+'</section>'+
  '<section class="panel note">'+title('练习提示')+'<p>单选题，按 A–D 选项，按 Enter 提交。提交后可查看中文讲解'+(q.review?'与教师原解析':'')+'。</p><p>系统自动保存作答结果。切换练习组时保留历史统计。</p>'+btn('lesson:'+q.topic,icon('book',16)+'查看相关知识','text')+'</section></div></div>';
 }
 function submit(){
@@ -691,7 +732,7 @@ function action(cmd){
   $('[data-do="submit"]').disabled=false;
  }
  if(a==='submit')submit();
- if(a==='jump')jump(+k);
+ if(a==='jump'){if(s.parent)state.session=s.parent;jump(+k)}
  if(a==='back'&&s.pos>0)jump(s.pos-1);
  if(a==='next'||a==='continue'){
   if(a==='next'&&s.pos<s.ids.length-1)jump(s.pos+1);
@@ -705,12 +746,15 @@ function action(cmd){
  if(a==='step'||a==='frame'){
   const q=current();frame=a==='step'?(frame+Number(k)+traces[q.id].length)%traces[q.id].length:+k;$('#trace').outerHTML=stepper(q);
  }
- if(a==='related')start([Q[k]],Q[k].review?'对照原题':'同考点加练',0,true);
+ if(a==='related'){
+  if(s.parent&&s.parent.ids[s.parent.pos]===k){state.session=s.parent;save();go('quiz')}
+  else start([Q[k]],Q[k].review?'对照原题':'同考点加练',0,true);
+ }
  if(a==='parent'){state.session=s.parent;save();go('quiz')}
  if(a==='result')go('result');
  if(a==='again'||a==='roundRedo'){
  const list=s.ids.map(id=>Q[id]).filter(q=>a==='again'||(s.answers[q.id]!==undefined&&s.answers[q.id]!==q.correct));
- state.session=null;start(list,a==='again'?s.title:'本组错题重做');
+ start(list,a==='again'?s.title:'本组错题重做',0,false,true);
  }
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-do]');if(b&&!b.disabled)action(b.dataset.do)});
