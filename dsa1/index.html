@@ -125,7 +125,7 @@ td,th{padding:10px 14px;border-bottom:1px solid #e8eeee}th{background:#f3f8f7;co
 .report{white-space:nowrap}.report .row{min-width:130px}.report .row small{min-width:42px}
 .green{color:var(--green)}.red{color:var(--red)}
 .quizTitle{margin:0 0 20px}
-.test{margin-top:0}
+.test{margin-top:0;min-height:100dvh}
 .question{padding:28px 32px}
 .metas{gap:11px}
 .metas b{font-size:.93rem}
@@ -631,6 +631,7 @@ function start(list,name,pos=null,child=false,fresh=false){
 const current=()=>Q[state.session.ids[state.session.pos]];
 const answer=()=>state.session.answers[current().id];
 function go(p){
+ const y=page==='quiz'&&p==='quiz'?window.scrollY:0;
  dialog.close();page=p;frame=0;choice=-1;nav();
  if(p==='home')dashboard();
  if(p==='learn')learn();
@@ -639,7 +640,7 @@ function go(p){
  if(p==='quiz')quiz();
  if(p==='result')result();
  if(!canSave)main.insertAdjacentHTML('afterbegin','<p class="warn">浏览器未开启存储，请在离开前导出记录。</p>');
- window.scrollTo(0,0);
+ window.scrollTo(0,y);
 }
 function stepper(q){
  const steps=traces[q.id],step=steps[frame];
@@ -685,8 +686,6 @@ function submit(){
  state.session.answers[q.id]=choice;
  state.log[q.id]={...r,n:r.n+1,ok:r.ok+(q.correct===choice?1:0),last:choice,at:Date.now()};
  save();quiz();
- const target=$('#solution');
- if(target.getBoundingClientRect().top>innerHeight*.48)window.scrollBy({top:target.getBoundingClientRect().top-120,behavior:'instant'});
 }
 function jump(pos){state.session.pos=pos;save();go('quiz')}
 function result(){

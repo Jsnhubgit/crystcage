@@ -139,7 +139,7 @@ select{border:1px solid var(--border);padding:8px;background:white;border-radius
 .num{font:600 .93rem Consolas,monospace;color:var(--green)}
 .crumb{display:flex;align-items:center;flex-wrap:wrap;font-size:.89rem;gap:10px;color:var(--muted);margin-bottom:16px}
 .readLayout,.quizLayout{display:grid;grid-template-columns:275px minmax(0,1fr);gap:22px;align-items:start}
-.quizLayout{grid-template-columns:minmax(0,1fr) 316px}
+.quizLayout{grid-template-columns:minmax(0,1fr) 316px;min-height:100dvh}
 .sticky{position:sticky;top:92px;max-height:calc(100dvh - 110px);overflow:auto;scrollbar-width:thin}
 .reading,.paper{padding:clamp(22px,3.5vw,44px)}
 .reading{font-size:1.04rem;line-height:1.95}
@@ -908,6 +908,12 @@ function render(y,animate=false){
 function remember(){
  state.positions[state.route]=scrollY
 }
+function showRoute(r,animate=false){
+ const switching=route()[0]==='quiz'&&r.startsWith('quiz/');
+ if(switching)state.positions[r]=scrollY;
+ state.route=r;
+ render(undefined,animate&&!switching)
+}
 function go(r,back=false){
  if(!validRoute(r))return;
  remember();
@@ -915,7 +921,7 @@ function go(r,back=false){
   state.trail.push(state.route);state.trail=state.trail.slice(-48);
   history.pushState({dm:r},'','#'+r)
  }else if(back)history.replaceState({dm:r},'','#'+r);
- state.route=r;render(undefined,true)
+ showRoute(r,true)
 }
 function previous(){
  const r=state.trail.pop()||'home';
@@ -1102,7 +1108,7 @@ addEventListener('scroll',()=>{remember();clearTimeout(timer);timer=setTimeout(s
 addEventListener('pagehide',()=>{remember();save()});
 addEventListener('popstate',e=>{
  const r=e.state?.dm||location.hash.slice(1)||'home';
- if(validRoute(r)){remember();if(state.trail.at(-1)===r)state.trail.pop();else state.trail.push(state.route);state.route=r;render()}
+ if(validRoute(r)){remember();if(state.trail.at(-1)===r)state.trail.pop();else state.trail.push(state.route);showRoute(r)}
 });
 if(!validRoute(state.study))state.study='';
 if(validRoute(location.hash.slice(1)))state.route=location.hash.slice(1);
