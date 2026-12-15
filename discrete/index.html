@@ -304,6 +304,26 @@ figure{padding:10px}
 .legend{gap:5px}
 #toast.show{bottom:15px}
 }
+.bankLayout{margin-top:4px}
+.bankLayout h1,.bankHead h1{font-size:1.42rem;white-space:nowrap}
+.bankHead{margin:4px 0 14px}
+.bankTabs button{padding:7px 13px;white-space:nowrap}
+.bankCards .bankCard strong{margin-top:13px}
+.bankCards .bankCard>.row:last-child{margin-top:auto;padding-top:17px}
+.bankNote{display:block;margin-top:14px}
+.bankLayout+.panel{margin-top:24px}
+@media(max-width:780px){
+ .bankLayout .catalog>.row,.bankHead>.row{align-items:stretch;flex-direction:column}
+ .bankTabs{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:3px}
+ .bankTabs button{padding:9px 1px;font-size:clamp(.75rem,3.4vw,.88rem)}
+ .bankCards .bankCard:last-child:nth-child(even){grid-column:auto}
+}
+@media(max-width:540px){
+ .bankCards .bankCard{display:flex;padding:14px 16px}
+ .bankCards .bankCard>.row:first-child{margin-bottom:0}
+ .bankCards .bankCard strong{margin:5px 0 0}
+ .bankCards .bankCard>.row:last-child{padding-top:8px}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}</style>
 <!-- KaTeX
 The MIT License (MIT)
@@ -709,11 +729,62 @@ function bankList(){
  let list=filtered();
  return block(title('共 '+list.length+' 题',list.length?primary('fromList','练习这组题'):'')+links(list,q=>'fromList:'+q.id))
 }
+const bankTabs={topics:'专题练习',course:'课件习题',levels:'分级训练',variants:'专项变式',custom:'自选练习'};
+const bankGroups={
+ topics:[
+  ['logic','命题与等值式','真值表 · 公式构造 · 等值演算','layers','prop truth equiv'],
+  ['quant','谓词与量词','符号化 · 辖域 · 前束范式','grid','pred scope'],
+  ['infer','推理证明','推理规则 · 见证 · 反例','fork','infer witness'],
+  ['sets','集合与函数','幂集 · 恒等式 · 双射','hash','set algebra func'],
+  ['relations','矩阵与二元关系','关系性质 · 复合 · 闭包','more','matrix relation close'],
+  ['order','等价与偏序','划分 · 哈斯图 · 确界','nodes','partition order bound'],
+  ['graph','图的基本性质','度数 · 连通性 · 二部图 · 同构','nodes','degree path bip iso'],
+  ['paths','图的通路与回路','欧拉 · 哈密顿 · 最短路','repeat','euler ham short'],
+  ['trees','树与编码','遍历 · Huffman · 最小生成树','tree','tree code walk mst']
+ ].map(([id,name,desc,symbol,keys])=>{
+  const topics=keys.split(' ');
+  return {id,name,desc,symbol,list:bank.filter(q=>topics.includes(q.topic))}
+ }),
+ course:['课件原题','课件改编'].flatMap((origin,i)=>[1,2,3].map(c=>({
+  id:'course'+i+c,name:chapters[c],desc:origin+' · 第 '+c+' 章',origin,symbol:i?'pen':'book',list:chapter(c).filter(q=>q.origin===origin)
+ }))),
+ levels:[1,2,3,4].map(l=>({
+  id:'level'+l,name:levels[l],desc:['','基本概念 · 直接计算','标准题型 · 方法应用','多步推导 · 跨知识点','条件变化 · 证明与构造'][l],
+  symbol:['','leaf','layers','chart','bolt'][l],list:bank.filter(q=>+q.lv===l)
+ })),
+ variants:[1,2,3].map(c=>({
+  id:'variant'+c,name:chapters[c],desc:['','量词次序 · 前提变化','集合 · 函数 · 闭包 · 确界','同构 · 哈密顿 · 生成树'][c],
+  symbol:['','fork','grid','tree'][c],list:chapter(c).filter(q=>q.ref)
+ }))
+};
+function bankCard(g,i){
+ const key='deck-'+g.id,s=state.sheets[key],n=g.list.length;
+ const done=g.list.filter(q=>s?.answers[q.id]?.complete).length;
+ const tag=state.bankTab==='levels'?'LV. '+(i+1):state.bankTab==='topics'||!state.bankTab?numberTag(g.list[0].id)+'–'+numberTag(g.list.at(-1).id):'CH. '+numberTag(g.list[0].ch);
+ return btn('deck:'+g.id,
+  row(box(g.symbol,[0,1,2,3,4,5,1,0,2][i]),`<span class="course">${tag}</span>`)+
+  `<strong>${g.name}</strong><small>${g.desc}</small>`+
+  row(bar(100*done/n+'%'),`<span class="count">${done} / ${n}</span>`),
+  'card panel bankCard',`aria-label="${g.name}，${g.desc}，本组已评 ${done} / ${n} 题"`)
+}
 function catalog(){
+ const tab=Object.hasOwn(bankTabs,state.bankTab)?state.bankTab:'topics';
+ const tabs=h(Object.entries(bankTabs).map(([id,label])=>btn('bankTab:'+id,label,id===tab?'active':'',`aria-pressed="${id===tab}"`)).join(''),'tabs bankTabs');
+ const head=row('<h1>题目区</h1>',tabs);
+ if(tab==='custom')return h(head,'bankHead')+customCatalog();
+ const n=progress(bank),pct=Math.round(100*n/bank.length),weak=bank.filter(wrong),last=current();
+ const stats=block(title('学习进度',link('go:stats','查看统计'))+
+  `<div class="ringRow"><div class="ring" style="--p:${pct}%"><div><b>${pct}%</b><small>完成度</small></div></div>`+
+  h(row('已评分',`<b>${n} / ${bank.length}</b>`)+row('已满分',`<b>${n-weak.length}</b>`)+row('待订正',`<b>${weak.length}</b>`),'flex1 facts')+'</div>');
+ const recent=last?block(title('继续练习',link('resume','继续 →'))+`<p>${esc(last.name)}</p><small>第 ${last.at} 题 · ${Q[last.at].title}</small>`):'';
+ const focus=weak.length?block(title('待订正',link('go:errors','查看全部'))+links(weak.slice(0,3),q=>'fix:'+q.id)):'';
+ return `<div class="columns bankLayout"><section class="catalog">${head}<div class="cards bankCards">${bankGroups[tab].map(bankCard).join('')}</div><small class="bankNote">卡片显示本组已评题数，学习进度按题号去重。</small></section><aside class="stack">${stats+recent+focus}</aside></div>`+sheetList()
+}
+function customCatalog(){
  let f=state.filters;
  const options={ch:['章节',{...chapters}],topic:['知识点',Object.fromEntries(T.map(t=>[t.id,t.name]))],type:['题型',toOpts(unique('type'))],lv:['难度',{...levels}],origin:['来源',toOpts(unique('origin'))],status:['进度',toOpts(statuses)],time:['单题用时',{5:'5 分钟内',10:'10 分钟内',15:'15 分钟内'}],mode:['专项',{variant:'变式',star:'收藏',long:'综合与挑战',short:'基础短练'}]};
  delete options.ch[1][0];delete options.lv[1][0];
- return heading('题目区','每道题只统计一次。不同题组独立保存草稿，列表显示全站最近成绩。')+
+ return h('不同题组独立保存草稿，列表显示全站最近成绩。','muted')+
  block(row(search(f.query,'查找题号、题干或方法','id="bankSearch"'),link('resetFilters','清空筛选'))+h(Object.entries(options).map(([k,[label,dict]])=>select(k,label,dict,f[k])).join(''),'filters'))+
  h(bankList(),'results')+sheetList()
 }
@@ -880,7 +951,15 @@ function dispatch(cmd){
   $('#fig-'+k).outerHTML=figure(k);save();return
  }
  if(a==='read'){state.read=toggle(state.read,k);return render(y)}
- if(a==='pick'){state.filters={mode:k};state.positions.bank=0;return go('bank')}
+ if(a==='bankTab'&&Object.hasOwn(bankTabs,k)){
+  state.bankTab=k;state.positions.bank=0;return render(0)
+ }
+ if(a==='deck'){
+  const g=Object.values(bankGroups).flat().find(g=>g.id===k);
+  if(g)return start('deck-'+g.id,(g.origin||bankTabs[state.bankTab||'topics'])+' · '+g.name,g.list);
+  return
+ }
+ if(a==='pick'){state.bankTab='custom';state.filters={mode:k};state.positions.bank=0;return go('bank')}
  if(a==='resetFilters'){state.filters={};return render(0)}
  if(a==='start'){
   if(k==='all')return start('all','全部练习',bank);
