@@ -677,7 +677,7 @@ function quiz(){
  '<div class="markdown stem" lang="en">'+md(q.stem)+'</div><div class="opts" lang="en">'+opts+'</div>'+foot+(locked?review(q,selected)+btn('retry','重做本题','text'):'')+
  '</article><div class="side"><section class="panel sheet">'+title(s.parent?'原练习答题卡':'答题卡','<small>'+answered+' / '+sheet.ids.length+'</small>')+bar(ratio(answered,sheet.ids.length))+'<div class="gridnums">'+grid+'</div><div class="legend"><span>未答</span><span>正确</span><span>错误</span></div>'+
  (s.parent?'<small>加练单独计分，点题号返回原练习。</small>':btn('result',complete?'查看本组总结':'查看进度','sub stretch'))+'</section>'+
- '<section class="panel note">'+title('练习提示')+'<p>单选题，按 A–D 选项，按 Enter 提交。提交后可查看中文讲解'+(q.review?'与教师原解析':'')+'。</p><p>系统自动保存作答结果。切换练习组时保留历史统计。</p>'+btn('lesson:'+q.topic,icon('book',16)+'查看相关知识','text')+'</section></div></div>';
+ '<section class="panel note">'+title('练习提示')+'<p>按 1–4 或 A–D 选择，Enter 提交，再按 Enter '+(s.parent?'返回原练习':'继续')+'。</p><p>'+(s.parent?'方向键返回原练习':'← / ↑ 上一题，→ / ↓ 下一题')+'。切题不会自动提交。</p><p>K 收藏或取消收藏。提交后自动保存，可查看中文讲解'+(q.review?'与教师原解析':'')+'。</p>'+btn('lesson:'+q.topic,icon('book',16)+'查看相关知识','text')+'</section></div></div>';
 }
 function submit(){
  if(answer()!==undefined||choice<0)return;
@@ -759,10 +759,29 @@ function action(cmd){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-do]');if(b&&!b.disabled)action(b.dataset.do)});
 document.addEventListener('keydown',e=>{
- if(dialog.open||page!=='quiz'||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
- const i=letters.indexOf(e.key.toUpperCase());
- if(i>=0){e.preventDefault();action('choose:'+i)}
- if(e.key==='Enter'&&answer()===undefined&&choice>=0&&(!e.target.closest('button,summary')||e.target.closest('.option'))){e.preventDefault();submit()}
+ if(page!=='quiz'||dialog.open||e.defaultPrevented||e.isComposing||e.keyCode===229||
+    e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.target.isContentEditable||
+    e.target.closest('input,textarea,select,[role="textbox"]'))return;
+ const key=e.key,back=key==='ArrowLeft'||key==='ArrowUp',next=key==='ArrowRight'||key==='ArrowDown';
+ const i=/^[1-4]$/.test(key)?Number(key)-1:letters.indexOf(key.toUpperCase());
+ if(key==='Enter'&&e.target.closest('button:not(.option),summary,a'))return;
+ const star=key.toLowerCase()==='k';
+ if(!back&&!next&&key!=='Enter'&&!star&&i<0)return;
+ e.preventDefault();
+ if(e.repeat)return;
+ if(star)return action('star');
+ const s=state.session,locked=answer()!==undefined;
+ if(i>=0){
+  if(!locked){
+   if(e.target.closest('button:not(.option),summary,a'))e.target.blur();
+   action('choose:'+i);
+  }
+  return;
+ }
+ if(key==='Enter'&&!locked)return submit();
+ if(s.parent)return action('parent');
+ if(back)return action('back');
+ if(locked||s.pos<s.ids.length-1)action('next');
 });
 go('home');
 </script></body></html>
