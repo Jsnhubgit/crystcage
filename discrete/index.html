@@ -910,7 +910,11 @@ function remember(){
 }
 function showRoute(r,animate=false){
  const switching=route()[0]==='quiz'&&r.startsWith('quiz/');
- if(switching)state.positions[r]=scrollY;
+ if(switching){
+  const explanation=main.querySelector('.solution,.outcome');
+  const reading=explanation&&explanation.getBoundingClientRect().top<=innerHeight/2;
+  state.positions[r]=reading?0:scrollY;
+ }
  state.route=r;
  render(undefined,animate&&!switching)
 }

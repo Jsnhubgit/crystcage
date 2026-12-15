@@ -630,8 +630,12 @@ function start(list,name,pos=null,child=false,fresh=false){
 }
 const current=()=>Q[state.session.ids[state.session.pos]];
 const answer=()=>state.session.answers[current().id];
+let solutionScroll=null;
 function go(p){
- const y=page==='quiz'&&p==='quiz'?window.scrollY:0;
+ const solution=$('#solution');
+ const reading=solution&&(scrollY===solutionScroll||solution.getBoundingClientRect().top<=innerHeight/2);
+ const y=page==='quiz'&&p==='quiz'&&!reading?scrollY:0;
+ solutionScroll=null;
  dialog.close();page=p;frame=0;choice=-1;nav();
  if(p==='home')dashboard();
  if(p==='learn')learn();
@@ -686,6 +690,11 @@ function submit(){
  state.session.answers[q.id]=choice;
  state.log[q.id]={...r,n:r.n+1,ok:r.ok+(q.correct===choice?1:0),last:choice,at:Date.now()};
  save();quiz();
+ const top=$('#solution').getBoundingClientRect().top,before=scrollY;
+ if(top>innerHeight*.48&&top>120){
+  window.scrollBy({top:top-120,behavior:'instant'});
+  if(scrollY>before)solutionScroll=scrollY;
+ }
 }
 function jump(pos){state.session.pos=pos;save();go('quiz')}
 function result(){
