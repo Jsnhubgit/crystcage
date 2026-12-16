@@ -598,7 +598,7 @@ function show17(y){
  return btn('exam:'+letters[i],'<b>'+letters[i]+'</b><span>'+inline(o)+'</span>','option '+(selected?'chosen':''),'aria-pressed="'+selected+'"')
  }).join('')+'</div><div class="qfoot">'+btn('exam:prev','上一题','secondary',x.pos?'':'disabled')+btn('exam:erase','清除选择','text',x.answers[q.id]==null?'disabled':'')+btn('exam:next',x.pos===32?'检查答卷':'下一题','primary')+'</div></article>'+
  '<div class="side"><section class="panel sheet">'+title('答题卡','<small>已选 '+n+' / 33</small>')+bar(ratio(n,33))+'<div class="gridnums">'+grid+'</div><small>蓝色已选 · 橙点待查 · 灰色未答</small><div class="actions">'+btn('exam:missing','找未答','text')+btn('exam:marked','找标记','text')+'</div></section>'+
- '<section class="panel note"><p>1–4 或 A–D 选择，可随时改答。方向键切题，Enter 继续，K 标记待查。</p><p>'+(canSave?'已自动保存。刷新或关闭页面仍计时。':'浏览器无法保存，请勿关闭页面。')+'到时自动交卷。</p></section></div></div>';
+ '<section class="panel note"><p>1–4 或 A–D 选择，可随时改答。方向键切题，Enter 继续，K 标记待查，R 清除本题选择并回到顶部。</p><p>'+(canSave?'已自动保存。刷新或关闭页面仍计时。':'浏览器无法保存，请勿关闭页面。')+'到时自动交卷。</p></section></div></div>';
  const gridEl=$('.gridnums'),cell=$('.tile.current');
  if(cell.getBoundingClientRect().bottom>gridEl.getBoundingClientRect().bottom)gridEl.scrollTop=cell.offsetTop-gridEl.firstChild.offsetTop-gridEl.clientHeight/2;
  window.scrollTo(0,y);tick17();
@@ -633,7 +633,7 @@ function examAction(k){
  else if(k==='next')x.pos++;
  else if(Number.isInteger(+k)&&paper17[+k])x.pos=+k;
  else return;
- save();show17(old===x.pos?y:Math.min(y,$('.stem').getBoundingClientRect().top+y-80));
+ save();show17(k==='erase'?0:old===x.pos?y:Math.min(y,$('.stem').getBoundingClientRect().top+y-80));
 }
 function finish17(timeout){
  const x=state.exam;if(!x)return;
@@ -662,7 +662,7 @@ function report17(){
 document.addEventListener('keydown',e=>{
  if(page!=='exam'||dialog.open||e.defaultPrevented||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
  if(e.key==='Enter'&&e.target.closest('button'))return;
- const k=({ArrowLeft:'prev',ArrowUp:'prev',ArrowRight:'next',ArrowDown:'next',Enter:'next',k:'flag',K:'flag'})[e.key]||(/^[1-4]$/.test(e.key)?letters[e.key-1]:/^[a-d]$/i.test(e.key)?e.key.toUpperCase():null);
+ const k=({ArrowLeft:'prev',ArrowUp:'prev',ArrowRight:'next',ArrowDown:'next',Enter:'next',k:'flag',K:'flag',r:'erase',R:'erase'})[e.key]||(/^[1-4]$/.test(e.key)?letters[e.key-1]:/^[a-d]$/i.test(e.key)?e.key.toUpperCase():null);
  if(!k)return;
  e.preventDefault();if(!e.repeat)examAction(k);
 });
@@ -834,7 +834,7 @@ function quiz(){
  '<div class="markdown stem" lang="en">'+md(q.stem)+'</div><div class="opts" lang="en">'+opts+'</div>'+foot+(locked?review(q,selected)+btn('retry','重做本题','text'):'')+
  '</article><div class="side"><section class="panel sheet">'+title(s.parent?'原练习答题卡':'答题卡','<small>'+answered+' / '+sheet.ids.length+'</small>')+bar(ratio(answered,sheet.ids.length))+'<div class="gridnums">'+grid+'</div><div class="legend"><span>未答</span><span>正确</span><span>错误</span></div>'+
  (s.parent?'<small>加练单独计分，点题号返回原练习。</small>':btn('result',complete?'查看本组总结':'查看进度','sub stretch'))+'</section>'+
- '<section class="panel note">'+title('练习提示')+'<p>按 1–4 或 A–D 选择，Enter 提交，再按 Enter '+(s.parent?'返回原练习':'继续')+'。</p><p>'+(s.parent?'方向键返回原练习':'← / ↑ 上一题，→ / ↓ 下一题')+'。切题不会自动提交。</p><p>K 收藏或取消收藏。提交后自动保存，可查看中文讲解'+(q.review?'与教师原解析':'')+'。</p>'+btn('lesson:'+q.topic,icon('book',16)+'查看相关知识','text')+'</section></div></div>';
+ '<section class="panel note">'+title('练习提示')+'<p>按 1–4 或 A–D 选择，Enter 提交，再按 Enter '+(s.parent?'返回原练习':'继续')+'。</p><p>'+(s.parent?'方向键返回原练习':'← / ↑ 上一题，→ / ↓ 下一题')+'。切题不会自动提交。</p><p>R 重做本题并回到顶部，K 收藏或取消收藏。提交后自动保存，可查看中文讲解'+(q.review?'与教师原解析':'')+'。</p>'+btn('lesson:'+q.topic,icon('book',16)+'查看相关知识','text')+'</section></div></div>';
 }
 function submit(){
  if(answer()!==undefined||choice<0)return;
@@ -899,7 +899,7 @@ function action(cmd){
   if(a==='next'&&s.pos<s.ids.length-1)jump(s.pos+1);
   else {const pos=s.ids.findIndex(id=>s.answers[id]===undefined);if(pos<0)go('result');else jump(pos)}
  }
- if(a==='retry'){delete s.answers[current().id];save();go('quiz')}
+ if(a==='retry'){delete s.answers[current().id];save();go('quiz');window.scrollTo(0,0)}
  if(a==='star'){
   const q=current();state.stars=starred(q)?state.stars.filter(id=>id!==q.id):[...state.stars,q.id];save();
   const el=$('.bookmark');el.classList.toggle('marked',starred(q));el.innerHTML=icon('bookmark',19)+(starred(q)?'已收藏':'收藏');
@@ -926,10 +926,11 @@ document.addEventListener('keydown',e=>{
  const key=e.key,back=key==='ArrowLeft'||key==='ArrowUp',next=key==='ArrowRight'||key==='ArrowDown';
  const i=/^[1-4]$/.test(key)?Number(key)-1:letters.indexOf(key.toUpperCase());
  if(key==='Enter'&&e.target.closest('button:not(.option),summary,a'))return;
- const star=key.toLowerCase()==='k';
- if(!back&&!next&&key!=='Enter'&&!star&&i<0)return;
+ const star=key.toLowerCase()==='k',retry=key.toLowerCase()==='r';
+ if(!back&&!next&&key!=='Enter'&&!star&&!retry&&i<0)return;
  e.preventDefault();
  if(e.repeat)return;
+ if(retry)return action('retry');
  if(star)return action('star');
  const s=state.session,locked=answer()!==undefined;
  if(i>=0){

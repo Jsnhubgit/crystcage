@@ -826,7 +826,7 @@ function quiz(){
  const card=block(title('答题卡',`<small>本组已评 ${done} / ${s.ids.length}</small>`)+bar(done/s.ids.length*100+'%')+
   h(s.ids.map(id=>btn('jump:'+id,numberTag(id),'cell s'+status(Q[id],s.answers[id]||{})+(id===q.id?' active':''),`aria-label="第 ${id} 题 ${statuses[status(Q[id],s.answers[id]||{})]}"`)).join(''),'cells')+
   h(statuses.map((x,i)=>`<span class="s${i}">${x}</span>`).join(''),'legend')+
-  '<p class="muted">← / ↑ 上一题，→ / ↓ 下一题<br>整题评分后按 Enter 继续<br>K 收藏或取消收藏<br>输入时按 Esc 保留草稿并退出输入框</p>'+link('restart','重新练习整组'),'answerCard');
+  '<p class="muted">← / ↑ 上一题，→ / ↓ 下一题<br>整题评分后按 Enter 继续<br>K 收藏或取消收藏<br>R 重做本题并回到顶部<br>输入时按 Esc 保留草稿并退出输入框</p>'+link('restart','重新练习整组'),'answerCard');
  const related=q.keys.map(t=>link('go:lesson/'+t,'复习 · '+topics[t].name)).join('');
  const saved=historyOf(q).length?link('history:'+q.id,`历史记录 ${historyOf(q).length} 次`):'';
  const other=Object.entries(state.sheets).find(([k,deck])=>k!==state.last&&[1,2].includes(getLocal(deck.answers[q.id])));
@@ -1072,11 +1072,28 @@ document.addEventListener('keydown',e=>{
   return;
  }
  const back=key==='ArrowLeft'||key==='ArrowUp',next=key==='ArrowRight'||key==='ArrowDown';
- const star=key.toLowerCase()==='k';
+ const star=key.toLowerCase()==='k',retry=key.toLowerCase()==='r';
  if(key==='Enter'&&e.target.closest('button,summary,a'))return;
- if(!back&&!next&&key!=='Enter'&&!star)return;
+ if(!back&&!next&&key!=='Enter'&&!star&&!retry)return;
  e.preventDefault();
  if(e.repeat)return;
+ if(retry){
+  const sheet=current(),id=sheet.at,previous=sheet.answers[id];
+  dispatch('confirm:again');
+  if(previous&&!previous.complete&&Object.keys(previous.parts).length){
+   const fresh=sheet.answers[id];
+   toast('已重做本题　');
+   const undo=document.createElement('button');
+   undo.textContent='撤销';undo.style.cssText='color:white;text-decoration:underline';
+   undo.onclick=()=>{
+    $('#toast').classList.remove('show');
+    if(route()[0]!=='quiz'||current()!==sheet||sheet.at!==id||sheet.answers[id]!==fresh||Object.keys(fresh.parts).length||fresh.hints)return;
+    sheet.answers[id]=previous;render(0);
+   };
+   $('#toast').append(undo);
+  }
+  return;
+ }
  if(star)return dispatch('star');
  const s=current(),idx=s.ids.indexOf(s.at),done=s.answers[s.at]?.complete;
  if(key==='Enter'&&!done)return;
