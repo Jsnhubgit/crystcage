@@ -782,7 +782,7 @@ function randomPractice(){
   const j=Math.floor(Math.random()*(i+1));
   [list[i],list[j]]=[list[j],list[i]]
  }
- const picks=[...list.filter(q=>!latest(q)),...list.filter(q=>latest(q))].slice(0,10);
+ const picks=[...list.filter(q=>!latest(q)),...list.filter(wrong),...list.filter(q=>perfect(latest(q)))].slice(0,10);
  for(const [id,key] of Object.entries(state.recent))if(key==='random')delete state.recent[id];
  state.trail=state.trail.filter(r=>!r.startsWith('quiz/random/'));
  for(const r of Object.keys(state.positions))if(r.startsWith('quiz/random/'))delete state.positions[r];
@@ -907,7 +907,7 @@ function quiz(){
  `<h1>${numberTag(q.id)}　${q.title}</h1><p class="muted">${q.origin} · ${esc(source(q))}</p><p class="stem">${fmt(q.stem)}</p><small>练习目标　${fmt(q.aim)}</small>`+
  h(hint+related+(pair?btn('pair:'+pair.id,(q.ref?'回母题 ':'做变式 ')+numberTag(pair.id),'sub'):'')+(!a.complete?saved:''),'actions')+
  (a.hints?h(q.hints.slice(0,a.hints).map((v,i)=>para('提示 '+(i+1)+'　'+v)).join(''),'note'):'')+
- resumeDraft+(state.last==='random'?h('优先抽未做题。整题满分算答对，首次评分或正误变化时同步，其余仅计本轮。','muted'):'')+q.parts.map((p,i)=>partView(q,p,i,a)).join('')+`<p class="muted">每问 2 分，所有小问评分后才记入成绩。查看解析不会自动得分。</p>`,'paper')}
+ resumeDraft+(state.last==='random'?h('未做题优先，不足时先补待订正题。整题满分算答对，首次评分或正误变化时同步，其余仅计本轮。','muted'):'')+q.parts.map((p,i)=>partView(q,p,i,a)).join('')+`<p class="muted">每问 2 分，所有小问评分后才记入成绩。查看解析不会自动得分。</p>`,'paper')}
  ${complete}
  ${row(btn('jump:'+s.ids[idx-1],'← 上一题','secondary',idx?'':'disabled'),idx<s.ids.length-1?primary('jump:'+s.ids[idx+1],'下一题 →'):primary('finish','本组小结'))}
  </div><aside class="sticky stack">${card}</aside></div>`

@@ -901,7 +901,7 @@ function quiz(){
  '<div class="markdown stem" lang="en">'+md(q.stem)+'</div><div class="opts" lang="en">'+opts+'</div>'+foot+(locked?review(q,selected)+btn('retry','重做本题','text'):'')+
  '</article><div class="side"><section class="panel sheet">'+title(s.parent?'原练习答题卡':'答题卡','<small>'+answered+' / '+sheet.ids.length+'</small>')+bar(ratio(answered,sheet.ids.length))+'<div class="gridnums">'+grid+'</div><div class="legend"><span>未答</span><span>正确</span><span>错误</span></div>'+
  priorityNav+(s.parent?'<small>同题共享进度，点题号返回原练习。</small>':btn('result',complete?'查看本组总结':'查看进度','sub stretch'))+'</section>'+
- '<section class="panel note">'+title('练习提示')+'<p>按 1–4 或 A–D 选择，Enter 提交，再按 Enter '+(s.parent?'返回原练习':'继续')+'。</p><p>'+(s.parent?'方向键返回原练习':'← / ↑ 上一题，→ / ↓ 下一题')+'。切题不会自动提交。'+(s.random?'优先抽未做题。新题和正误变化的题同步保存，正误不变只计本轮。':'同题显示最近一次作答。')+'</p><p>R 重做本题并回到顶部，K 收藏或取消收藏。提交后可查看中文讲解'+(q.review?'与教师原解析':'')+'。</p>'+btn('lesson:'+q.topic,icon('book',16)+'查看相关知识','text')+'</section></div></div>';
+ '<section class="panel note">'+title('练习提示')+'<p>按 1–4 或 A–D 选择，Enter 提交，再按 Enter '+(s.parent?'返回原练习':'继续')+'。</p><p>'+(s.parent?'方向键返回原练习':'← / ↑ 上一题，→ / ↓ 下一题')+'。切题不会自动提交。'+(s.random?'未做题优先，不足时先补待订正题。新题和正误变化的题同步保存，正误不变只计本轮。':'同题显示最近一次作答。')+'</p><p>R 重做本题并回到顶部，K 收藏或取消收藏。提交后可查看中文讲解'+(q.review?'与教师原解析':'')+'。</p>'+btn('lesson:'+q.topic,icon('book',16)+'查看相关知识','text')+'</section></div></div>';
 }
 function submit(){
  if(answer()!==undefined||choice<0)return;
@@ -951,7 +951,7 @@ function action(cmd){
  if(a==='random'||a==='unseen'){
   const pool=bank.filter(q=>q.group!=='OLD'),fresh=shuffle(pool.filter(q=>!done(q)));
   const list=fresh.slice(0,10);
-  if(list.length<10&&(a==='random'||!list.length))list.push(...shuffle(pool.filter(done)).slice(0,10-list.length));
+  if(list.length<10&&(a==='random'||!list.length))list.push(...shuffle(pool.filter(wrong)).concat(shuffle(pool.filter(good))).slice(0,10-list.length));
   start(list,'随机练习',0,false,true,true);
  }
  if(a==='filter'){filter=k;mistakes()}
