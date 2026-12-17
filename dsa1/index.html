@@ -507,7 +507,7 @@ for(const [signature,key] of sheetKeys){
 const empty=()=>({v:1,log:{},stars:[],session:null,sheets:{}});
 // Keep the original sheet answers intact. Project the latest graded attempt by ID.
 function visibleSheet(s){
- if(!s)return s;
+ if(!s||s.random)return s;
  const answers={...s.answers};
  for(const id of s.ids){
   const log=state.log[id];
@@ -519,7 +519,7 @@ function visibleSheet(s){
 }
 function retryOnSheet(s,id){
  delete s.answers[id];
- if(state.log[id])(s.retry??={})[id]=state.log[id].n;
+ if(!s.random&&state.log[id])(s.retry??={})[id]=state.log[id].n;
 }
 function remember(data){
  const root=data.session?.parent||data.session,key=sheetKey(root);
@@ -542,7 +542,9 @@ function restore(x){
   for(const id of s.ids)if(isChoice(s.answers?.[id]))answers[id]=s.answers[id];
   const ids=oldTopics.get(JSON.stringify([s.title,...s.ids]))||s.ids;
   const retry=Object.fromEntries(ids.filter(id=>res.log[id]&&s.retry?.[id]===res.log[id].n).map(id=>[id,s.retry[id]]));
-  return {ids,answers,...(Object.keys(retry).length?{retry}:{}),pos:Math.max(0,ids.indexOf(s.ids[s.pos])),title:String(s.title).slice(0,64),parent:cleanSession(s.parent,d+1)};
+  const random=s.random===true||s.title==='随机练习';
+  const temporary=ids.filter(id=>s.temporary?.includes?.(id)&&res.log[id]);
+  return {ids,answers,...(random?{random,temporary}:{}),...(Object.keys(retry).length?{retry}:{}),pos:Math.max(0,ids.indexOf(s.ids[s.pos])),title:String(s.title).slice(0,64),parent:cleanSession(s.parent,d+1)};
  }
  res.session=cleanSession(x.session);
  if(x.exam)res.exam=readExam(x.exam);
@@ -787,7 +789,7 @@ function stats(){
  const rows=names.map(t=>[t,summary(byTopic(t))]).sort((a,b)=>b[1].miss-a[1].miss||b[1].attempt-a[1].attempt);
  const weak=rows.filter(x=>x[1].miss).slice(0,3);
  const feedback=weak.length?'<p>当前优先复习 '+weak.map(([t,s])=>'<b>'+topics[t].name+'（'+s.miss+' 题）</b>').join('、')+'。建议先重做错题，再换一题检验。</p>'+btn('redo','重做待订正题','primary'):s.count?'<p>最近一次作答都正确。还可以练习未做的题目，或回看曾经答错的题。</p>'+btn('unseen',s.count===s.total?'随机练习':'练习未做题','primary'):'<p>做完第一题后，这里会按考点汇总正确率和待订正题数，推荐下一组练习。</p>'+btn('route','开始重点复习','primary');
- main.innerHTML=heading('学习统计','跨模块按题号去重，重做只增加累计作答次数。首次正确率保留第一次作答，当前正确率取每题最近一次作答。')+
+ main.innerHTML=heading('学习统计','跨模块按题号去重，随机练习仅在首次作答或正误变化时计入累计次数。首次正确率保留第一次作答，当前正确率取每题最近一次作答。')+
  '<div class="statrow panel">'+micro(s.count+' / '+s.total,'已答题目')+micro(s.first,'首次正确率')+micro(s.rate,'当前正确率')+micro(s.miss,'待订正')+micro(s.attempt,'累计作答')+'</div><div class="insight">'+feedback+'</div>'+
  '<section class="panel explain">'+title('按考点归纳',btn('backup',icon('data',16)+'备份记录','text'))+'<div class="scroll"><table class="report"><thead><tr><th>考点</th><th>答题进度</th><th>首次正确率</th><th>当前正确率</th><th>待订正</th><th>练习</th></tr></thead><tbody>'+
  rows.map(([t,v])=>'<tr><td>'+btn('lesson:'+t,topics[t].name,'text')+'</td><td>'+row(bar(v.percent),'<small>'+v.count+'/'+v.total+'</small>')+'</td><td>'+v.first+'</td><td>'+v.rate+'</td><td class="'+(v.miss?'red':'')+'">'+v.miss+'</td><td>'+btn('drill:'+t,v.miss?'订正':'练习','sub')+'</td></tr>').join('')+'</tbody></table></div></section>';
@@ -816,11 +818,15 @@ function download(){
  link.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));
  link.download='DSA1-复习记录-'+new Date().toISOString().slice(0,10)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
 }
-function start(list,name,pos=null,child=false,fresh=false){
+function start(list,name,pos=null,child=false,fresh=false,random=false){
  if(!list.length)return;
  const old=state.session?.parent||state.session;
  if(!child&&page!=='quiz'&&page!=='result')prevPage=page;
  const session={ids:list.map(q=>q.id),pos:pos??0,title:name,answers:{},parent:child?old:null};
+ if(random){
+  session.random=true;
+  session.temporary=[];
+ }
  const key=sheetKey(session);
  if(!child&&!fresh&&key&&state.sheets[key]){
   state.session=state.sheets[key];
@@ -829,7 +835,7 @@ function start(list,name,pos=null,child=false,fresh=false){
   state.session=old;
   if(pos!==null)old.pos=pos;
  }else state.session=session;
- if(fresh)for(const id of session.ids)retryOnSheet(session,id);
+ if(fresh&&!random)for(const id of session.ids)retryOnSheet(session,id);
  if(!child&&!fresh&&pos===null&&state.session===session){
   const view=visibleSheet(session),i=session.ids.findIndex(id=>view.answers[id]===undefined);
   if(i>=0)session.pos=i;
@@ -874,6 +880,7 @@ function review(q,selected){
 function quiz(){
  const s=visibleSheet(state.session),q=current(),selected=answer(),locked=selected!==undefined,progress=Object.keys(s.answers).length,complete=progress===s.ids.length;
  const mark=starred(q),meta=q.review?'教师原题':q.group==='OLD'?'历史错题':q.group==='V'?'专项变式':'分级新题';
+ const scope=s.random?pill(locked?(s.temporary.includes(q.id)?'正误相同 · 仅本轮':'已同步进度'):(done(q)?'再练 · 正误变化时同步':'新题 · 首次作答同步'),1):'';
  const paper=q.paper?'<div class="paper">原卷第 '+q.paper[0]+' 题 · '+q.paper[2]+' 人中至少 '+q.paper[1]+' 人答错</div>':'';
  const navtitle=row('<h2>'+esc(s.title)+'</h2>',s.parent?'<small>来自 '+source(Q[s.parent.ids[s.parent.pos]])+'</small>':btn('nav:'+prevPage,'退出练习','secondary small'));
  const opts=q.options.map((o,i)=>{
@@ -890,17 +897,22 @@ function quiz(){
  const target=sheet.ids.map((_,i)=>(sheet.pos+i+1)%sheet.ids.length).find(i=>i!==sheet.pos&&priority.has(sheet.ids[i])&&sheet.answers[sheet.ids[i]]===undefined);
  const priorityNav=picks.length?'<div class="priorityNav">'+priorityMark+' 重点 '+picks.length+' 题'+(target!=null?btn('jump:'+target,'下个未答重点 →','text'):'')+'</div>':'';
  main.innerHTML='<div class="quizTitle">'+navtitle+'</div><div class="columns test"><article class="panel question">'+
- row('<div class="metas">'+pill(meta,q.review?0:1)+'<b>'+source(q)+'</b>'+(priority.has(q.id)?pill(priorityMark+' 重点',2):'')+'</div>',btn('star',icon('bookmark',19)+(mark?'已收藏':'收藏'),'bookmark '+(mark?'marked':'')))+paper+
+ row('<div class="metas">'+pill(meta,q.review?0:1)+'<b>'+source(q)+'</b>'+scope+(priority.has(q.id)?pill(priorityMark+' 重点',2):'')+'</div>',btn('star',icon('bookmark',19)+(mark?'已收藏':'收藏'),'bookmark '+(mark?'marked':'')))+paper+
  '<div class="markdown stem" lang="en">'+md(q.stem)+'</div><div class="opts" lang="en">'+opts+'</div>'+foot+(locked?review(q,selected)+btn('retry','重做本题','text'):'')+
  '</article><div class="side"><section class="panel sheet">'+title(s.parent?'原练习答题卡':'答题卡','<small>'+answered+' / '+sheet.ids.length+'</small>')+bar(ratio(answered,sheet.ids.length))+'<div class="gridnums">'+grid+'</div><div class="legend"><span>未答</span><span>正确</span><span>错误</span></div>'+
  priorityNav+(s.parent?'<small>同题共享进度，点题号返回原练习。</small>':btn('result',complete?'查看本组总结':'查看进度','sub stretch'))+'</section>'+
- '<section class="panel note">'+title('练习提示')+'<p>按 1–4 或 A–D 选择，Enter 提交，再按 Enter '+(s.parent?'返回原练习':'继续')+'。</p><p>'+(s.parent?'方向键返回原练习':'← / ↑ 上一题，→ / ↓ 下一题')+'。切题不会自动提交。同题显示最近一次作答。</p><p>R 重做本题并回到顶部，K 收藏或取消收藏。提交后自动保存，可查看中文讲解'+(q.review?'与教师原解析':'')+'。</p>'+btn('lesson:'+q.topic,icon('book',16)+'查看相关知识','text')+'</section></div></div>';
+ '<section class="panel note">'+title('练习提示')+'<p>按 1–4 或 A–D 选择，Enter 提交，再按 Enter '+(s.parent?'返回原练习':'继续')+'。</p><p>'+(s.parent?'方向键返回原练习':'← / ↑ 上一题，→ / ↓ 下一题')+'。切题不会自动提交。'+(s.random?'优先抽未做题。新题和正误变化的题同步保存，正误不变只计本轮。':'同题显示最近一次作答。')+'</p><p>R 重做本题并回到顶部，K 收藏或取消收藏。提交后可查看中文讲解'+(q.review?'与教师原解析':'')+'。</p>'+btn('lesson:'+q.topic,icon('book',16)+'查看相关知识','text')+'</section></div></div>';
 }
 function submit(){
  if(answer()!==undefined||choice<0)return;
  const q=current(),r=record(q)||{first:choice,n:0,ok:0};
  state.session.answers[q.id]=choice;
- state.log[q.id]={...r,n:r.n+1,ok:r.ok+(q.correct===choice?1:0),last:choice,at:Date.now()};
+ const temporary=state.session.random&&done(q)&&good(q)===(choice===q.correct);
+ if(state.session.random){
+  state.session.temporary=state.session.temporary.filter(id=>id!==q.id);
+  if(temporary)state.session.temporary.push(q.id);
+ }
+ if(!temporary)state.log[q.id]={...r,n:r.n+1,ok:r.ok+(q.correct===choice?1:0),last:choice,at:Date.now()};
  save();quiz();
  const top=$('#solution').getBoundingClientRect().top,before=scrollY;
  if(top>innerHeight*.48&&top>120){
@@ -912,7 +924,7 @@ function jump(pos){state.session.pos=pos;save();go('quiz')}
 function result(){
  const s=visibleSheet(state.session),list=s.ids.map(id=>Q[id]),answered=list.filter(q=>s.answers[q.id]!==undefined),miss=answered.filter(q=>s.answers[q.id]!==q.correct),rest=list.length-answered.length;
  const topicsWrong=names.map(t=>[t,miss.filter(q=>q.topic===t).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
- main.innerHTML=heading(esc(s.title)+' · '+(rest?'练习进度':'本组总结'),'按组内题号汇总各模块最近一次作答，未答题不计入正确率。')+
+ main.innerHTML=heading(esc(s.title)+' · '+(rest?'练习进度':'本组总结'),s.random?'只统计本轮答案。首次作答和正误变化已同步，正误相同的重练只计本轮。':'按组内题号汇总各模块最近一次作答，未答题不计入正确率。')+
  '<div class="statrow panel">'+micro(answered.length+' / '+list.length,'本组已答')+micro(ratio(answered.length-miss.length,answered.length),'本组正确率')+micro(miss.length,'本组错题')+micro(rest,'未答')+'</div><section class="panel explain">'+
  (topicsWrong.length?'<h2>复习顺序</h2><p>'+topicsWrong.map(([t,n])=>topics[t].name+'（'+n+' 题）').join('、')+'</p>':'<h2>'+(rest?'继续完成这组练习':'本组全部答对')+'</h2>')+
  '<div class="actions">'+(rest?btn('continue','继续未答题','primary'):'')+(miss.length?btn('roundRedo','重做本组错题','primary'):'')+btn('again','再练本组','secondary')+btn('nav:home','回到首页','secondary')+'</div><div class="qlist">'+list.map((q,i)=>btn('jump:'+i,'<span class="src">'+source(q)+'</span><span>'+(s.answers[q.id]===undefined?'未作答':esc(q.label))+'</span><small class="'+(miss.includes(q)?'red':'green')+'">'+(s.answers[q.id]===undefined?'未答':letters[s.answers[q.id]]+(miss.includes(q)?' · 错误':' · 正确'))+'</small>','qline')).join('')+'</div></section>';
@@ -938,7 +950,9 @@ function action(cmd){
  if(a==='resume'){state.session=s.parent||s;save();go('quiz')}
  if(a==='random'||a==='unseen'){
   const pool=bank.filter(q=>q.group!=='OLD'),fresh=shuffle(pool.filter(q=>!done(q)));
-  start([...fresh,...shuffle(pool.filter(done))].slice(0,a==='unseen'&&fresh.length?Math.min(fresh.length,10):10),'随机练习');
+  const list=fresh.slice(0,10);
+  if(list.length<10&&(a==='random'||!list.length))list.push(...shuffle(pool.filter(done)).slice(0,10-list.length));
+  start(list,'随机练习',0,false,true,true);
  }
  if(a==='filter'){filter=k;mistakes()}
  if(a==='mode'){mode=k;filter='';mistakes()}
@@ -979,7 +993,7 @@ function action(cmd){
  if(a==='result')go('result');
  if(a==='again'||a==='roundRedo'){
  const view=visibleSheet(s),list=s.ids.map(id=>Q[id]).filter(q=>a==='again'||(view.answers[q.id]!==undefined&&view.answers[q.id]!==q.correct));
- start(list,a==='again'?s.title:'本组错题重做',0,false,true);
+ start(list,a==='again'?s.title:'本组错题重做',0,false,true,s.random);
  }
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-do]');if(b&&!b.disabled)action(b.dataset.do)});

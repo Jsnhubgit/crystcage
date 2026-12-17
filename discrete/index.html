@@ -481,8 +481,12 @@ function validate(d){
    assertData(sheet.ids.includes(id)&&[0,1,2].includes(a.hints??0));
    for(const [pid,p] of Object.entries(a.parts))checkPart(Q[id],pid,p);
    if(a.complete){
+    if(k==='random'&&a.temporary){
+     assertData(s.log[id]?.length&&Q[id].parts.reduce((sum,p)=>sum+a.parts[p.id].score,0)===a.sum);
+     continue
+    }
     const log=s.log[id]?.[a.index];
-    assertData(Number.isInteger(a.index)&&log&&s.sheets[log.sheet]?.ids?.includes(id)&&log.sum===a.sum&&Q[id].parts.every(p=>log.parts[p.id].score===a.parts[p.id].score))
+    assertData(Number.isInteger(a.index)&&log&&(log.sheet==='random'||s.sheets[log.sheet]?.ids?.includes(id))&&log.sum===a.sum&&Q[id].parts.every(p=>log.parts[p.id].score===a.parts[p.id].score))
    }
   }
  }
@@ -521,11 +525,13 @@ const current=()=>state.sheets[state.last],question=()=>Q[current().at];
 // Graded results follow the question. Drafts and explicit restarts stay on their sheet.
 function graded(s,id){
  const a=s?.answers[id],history=historyOf(Q[id]);
+ if(s===state.sheets.random&&s)return a?.complete?{sum:a.sum,max:Q[id].parts.length*2}:undefined;
  if(!history.length||(!a?.complete&&a?.retryAt===history.length))return;
  return history.at(-1);
 }
 function answer(s=current(),id=s.at){
  const a=s.answers[id],entry=graded(s,id),index=historyOf(Q[id]).length-1;
+ if(s===state.sheets.random)return s.answers[id]??={parts:{}};
  if(entry&&a?.index!==index&&(a?.complete||(!getLocal(a)&&!a?.hints))){
   s.answers[id]={parts:copy(entry.parts),hints:entry.hints||0,complete:true,index,sum:entry.sum,corrected:perfect(entry)&&everWrong(Q[id])};
  }
@@ -533,7 +539,7 @@ function answer(s=current(),id=s.at){
 }
 function resetOne(s,id){s.answers[id]={parts:{},retryAt:historyOf(Q[id]).length}}
 function sheetStatus(s,id){
- return graded(s,id)?status(Q[id]):status(Q[id],s.answers[id]||{});
+ return s!==state.sheets.random&&graded(s,id)?status(Q[id]):status(Q[id],s.answers[id]||{});
 }
 const part=(a,id)=>a.parts[id]??={};
 const getLocal=a=>a?.complete?3:Object.values(a?.parts||{}).some(p=>p.paper||p.seen||p.reveal||p.score!=null)?2:Object.values(a?.parts||{}).some(p=>p.text?.trim())?1:0;
@@ -574,6 +580,9 @@ function record(q,a){
  a.sum=q.parts.reduce((s,p)=>s+a.parts[p.id].score,0);
  a.complete=true;a.corrected=everWrong(q)&&a.sum===2*q.parts.length;
  const e={time:Date.now(),sheet:state.last,sum:a.sum,max:q.parts.length*2,parts:copy(a.parts),hints:a.hints||0};
+ if(state.last==='random'&&latest(q)&&perfect(latest(q))===perfect(e)){
+  a.temporary=true;return
+ }
  (state.log[q.id]??=[]).push(e);
  a.index=historyOf(q).length-1;
 }
@@ -763,9 +772,26 @@ function bankList(){
 // Six representative tasks per chapter, including course exercises and transfer questions.
 const priority=new Set('2 5 10 12 15 18 22 26 28 32 34 39 47 50 52 54 55 59'.split(' '));
 const priorityMark='<span class="priorityMark" aria-hidden="true">★</span>';
+function randomPractice(){
+ const prev=state.sheets.random;
+ if(prev&&Object.values(prev.answers).some(a=>!a.complete&&getLocal(a))){
+  if(!confirm('换一组会清除本轮未评草稿。确定换题吗？取消后可继续原练习。'))return go('quiz/random/'+prev.at)
+ }
+ const list=bank.slice();
+ for(let i=list.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [list[i],list[j]]=[list[j],list[i]]
+ }
+ const picks=[...list.filter(q=>!latest(q)),...list.filter(q=>latest(q))].slice(0,10);
+ for(const [id,key] of Object.entries(state.recent))if(key==='random')delete state.recent[id];
+ state.trail=state.trail.filter(r=>!r.startsWith('quiz/random/'));
+ for(const r of Object.keys(state.positions))if(r.startsWith('quiz/random/'))delete state.positions[r];
+ delete state.sheets.random;
+ start('random','随机练习',picks,picks[0].id)
+}
 function priorityBar(){
  const n=progress(bank.filter(q=>priority.has(q.id)));
- return '<section class="panel priorityBar"><h2>'+priorityMark+' 期末重点</h2><small>每章 6 题 · 典型方法与易错点 · 已评 '+n+' / '+priority.size+'</small><div class="actions">'+mini('pick:priority','按条件筛选')+primary('priority','只练重点')+'</div></section>';
+ return '<section class="panel priorityBar"><h2>'+priorityMark+' 期末重点</h2><small>每章 6 题 · 典型方法与易错点 · 已评 '+n+' / '+priority.size+'</small><div class="actions">'+mini('random','随机 10 题')+mini('pick:priority','按条件筛选')+primary('priority','只练重点')+'</div></section>';
 }
 const bankTabs={topics:'专题练习',course:'课件习题',levels:'分级训练',variants:'专项变式',custom:'自选练习'};
 const bankGroups={
@@ -852,10 +878,10 @@ function methodLink(q){
  return link('method:'+q.topic+':'+n,icon('book',15)+'对照方法 · '+esc(label))
 }
 function resultPanel(q,a){
- const e=historyOf(q)[a.index],first=historyOf(q)[0];
+ const e=a.temporary?{sum:a.sum,max:q.parts.length*2}:historyOf(q)[a.index],first=historyOf(q)[0];
  return block(title((perfect(e)?a.corrected?'已订正':'已完成':'待订正')+'　'+a.sum+' / '+q.parts.length*2,pill('首次 '+first.sum+' / '+first.max,1))+
   `<p><b>容易失分</b>　${fmt(q.trap)}</p><p><b>验算与反查</b>　${fmt(q.check)}</p>`+
-  (!perfect(e)?h('记录本次错因'+select('reason','错因',toOpts(reasons),e.reason,'data-reason'),'reason'):'')+
+  (a.temporary?h('正误未变，仅计本轮，已保留原成绩和错因。','muted'):!perfect(e)?h('记录本次错因'+select('reason','错因',toOpts(reasons),e.reason,'data-reason'),'reason'):'')+
   h(mini('again',perfect(e)?'重新练习本题':'重新订正')+link('history:'+q.id,'查看历次作答'),'actions'),'outcome')
 }
 function quiz(){
@@ -881,7 +907,7 @@ function quiz(){
  `<h1>${numberTag(q.id)}　${q.title}</h1><p class="muted">${q.origin} · ${esc(source(q))}</p><p class="stem">${fmt(q.stem)}</p><small>练习目标　${fmt(q.aim)}</small>`+
  h(hint+related+(pair?btn('pair:'+pair.id,(q.ref?'回母题 ':'做变式 ')+numberTag(pair.id),'sub'):'')+(!a.complete?saved:''),'actions')+
  (a.hints?h(q.hints.slice(0,a.hints).map((v,i)=>para('提示 '+(i+1)+'　'+v)).join(''),'note'):'')+
- resumeDraft+q.parts.map((p,i)=>partView(q,p,i,a)).join('')+`<p class="muted">每问 2 分，所有小问评分后才记入成绩。查看解析不会自动得分。</p>`,'paper')}
+ resumeDraft+(state.last==='random'?h('优先抽未做题。整题满分算答对，首次评分或正误变化时同步，其余仅计本轮。','muted'):'')+q.parts.map((p,i)=>partView(q,p,i,a)).join('')+`<p class="muted">每问 2 分，所有小问评分后才记入成绩。查看解析不会自动得分。</p>`,'paper')}
  ${complete}
  ${row(btn('jump:'+s.ids[idx-1],'← 上一题','secondary',idx?'':'disabled'),idx<s.ids.length-1?primary('jump:'+s.ids[idx+1],'下一题 →'):primary('finish','本组小结'))}
  </div><aside class="sticky stack">${card}</aside></div>`
@@ -1011,6 +1037,7 @@ function dispatch(cmd){
   if(g)return start('deck-'+g.id,(g.origin||bankTabs[state.bankTab||'topics'])+' · '+g.name,g.list);
   return
  }
+ if(a==='random')return randomPractice();
  if(a==='priority')return start('priority','期末重点',bank.filter(q=>priority.has(q.id)));
  if(a==='pick'){state.bankTab='custom';state.filters={mode:k};state.positions.bank=0;return go('bank')}
  if(a==='resetFilters'){state.filters={};return render(0)}
@@ -1061,7 +1088,7 @@ function dispatch(cmd){
  if(a==='finish'){
   const missing=s.ids.filter(i=>!graded(s,i));
   const lost=s.ids.filter(i=>graded(s,i)&&!perfect(graded(s,i)));
-  return modal('本组小结',`<p>${s.ids.length} 题中已评 ${s.ids.length-missing.length} 题，未满分 ${lost.length} 题。原答题卡已保留。</p>`+h((missing.length?primary('jump:'+missing[0],'继续未评题'):'')+(lost.length?mini('jump:'+lost[0],'检查未满分题'):'')+mini('go:bank','回题目区'),'actions'))
+  return modal('本组小结',`<p>${s.ids.length} 题中已评 ${s.ids.length-missing.length} 题，未满分 ${lost.length} 题。当前答题卡已保留。</p>`+h((missing.length?primary('jump:'+missing[0],'继续未评题'):'')+(lost.length?mini('jump:'+lost[0],'检查未满分题'):'')+mini('go:bank','回题目区'),'actions'))
  }
  if(['again','restart'].includes(a))return modal('重新练习'+(a==='again'?'本题':'整组'),'<p>该范围内的当前作答与未评草稿会清空，已评分的历史记录、其他题组与收藏会保留。</p>'+h(primary('confirm:'+a,'确认重新练习')+mini('close','取消'),'actions'));
  if(a==='confirm'){
