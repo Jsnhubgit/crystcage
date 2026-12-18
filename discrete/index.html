@@ -812,7 +812,7 @@ const shortcuts={'->':'→','<->':'↔','=>':'→','!=':'≠','<=':'≤','>=':'�
 function padRow(i){
  const pad=pads[i];
  return '<div class="padTabs">'+pads.map((p,j)=>`<button type="button" data-group="${j}" aria-pressed="${i===j}">${p.title}</button>`).join('')+'</div><div class="symbolKeys">'+
- pad.keys.map((v,j)=>`<button type="button" data-key="${v}" title="${pad.labels[j]} · Alt + ${(j+1)%10}" aria-label="${pad.labels[j]} Alt + ${(j+1)%10}">${v}<kbd>${(j+1)%10}</kbd></button>`).join('')+'</div><small>Alt + 数字插入，Alt + ↑↓ 换组。输入 \\forall 或 -&gt; 后按 Tab 转换。</small>'
+ pad.keys.map((v,j)=>`<button type="button" data-key="${v}" title="${pad.labels[j]} · Alt + ${(j+1)%10}" aria-label="${pad.labels[j]} Alt + ${(j+1)%10}">${v}<kbd>${(j+1)%10}</kbd></button>`).join('')+'</div><small>Alt + 数字插入，Alt + ↑↓ 或 ←→ 换组。输入 \\forall 或 -&gt; 后按 Tab 转换。</small>'
 }
 function editor(q,p,i,d,auto){
  const group=p.kind==='set'?1:p.kind==='matrix'?3:q.ch==1?0:q.ch==2?(q.id>=25?2:1):3;
@@ -903,8 +903,8 @@ document.addEventListener('keydown',e=>{
  if(e.altKey&&!e.shiftKey){
   if(/^Digit\d$|^Numpad\d$/.test(e.code)){
    e.preventDefault();showPad(box,true);typeSymbol(el,pads[i].keys[(Number(e.code.at(-1))+9)%10])
-  }else if(['ArrowUp','ArrowDown'].includes(e.key)){
-   e.preventDefault();showPad(box,true,(i+(e.key==='ArrowUp'?-1:1)+pads.length)%pads.length)
+  }else if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault();showPad(box,true,(i+(['ArrowUp','ArrowLeft'].includes(e.key)?-1:1)+pads.length)%pads.length)
   }
  }else if(!e.altKey&&!e.shiftKey){
   if(e.key==='Tab'&&el.selectionStart===el.selectionEnd){
