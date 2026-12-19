@@ -28,8 +28,8 @@ header{position:sticky;top:0;z-index:10;background:#fffffff7;border-bottom:1px s
 .top{max-width:1280px;padding:0 40px;height:70px;margin:auto}
 .top>button,.brand{width:188px;justify-content:start}
 .top .records{justify-content:end}
-.brand{font-weight:750;font-size:19px}
-.brand b{width:31px;height:31px;background:var(--green);border-radius:10px;color:white;display:grid;place-content:center;font:700 26px/1 Georgia;padding-bottom:5px}
+.brand{font-weight:750;font-size:19px;gap:9px;white-space:nowrap}
+.brand b{font-weight:inherit}
 nav{display:flex;gap:34px;height:100%;white-space:nowrap}
 nav a{font-size:15px;color:#4c6165;position:relative}
 nav a.active,.sub,.back{color:var(--green);font-weight:600}
@@ -452,14 +452,59 @@ function figure(k){
 }
 const nav=[['home','首页'],['review','复习区'],['bank','题目区'],['errors','错题本'],['stats','学习统计']];
 let current='',trail=[],restore=null,active=null;
+// Store navigation separately from grades and backups. Only the active tab owns its scroll positions.
+const navKey=storage+'.navigation';
+let positions={},recent={};
+try{
+ const session=JSON.parse(sessionStorage.getItem(navKey)||'{}');
+ positions=session.positions||{};
+ recent=session.recent||JSON.parse(localStorage.getItem(navKey)||'{}')
+}catch{}
+function sectionFor(url){
+ if(/^bank(\/([123]|photos|custom|stars))?$/.test(url))return 'bank';
+ if(/^review(\/[123])?$/.test(url)||(/^lesson\/[a-z]+$/.test(url)&&Object.hasOwn(topics,url.slice(7))))return 'review';
+ if(url==='errors'||url==='errors/fixed')return 'errors';
+ return ''
+}
+function snapshot(){
+ return {url:current,y:scrollY,open:[...main.querySelectorAll('details')].map(d=>d.open)}
+}
+function remember(){
+ const section=sectionFor(current);
+ if(!section)return;
+ positions[current]=snapshot();
+ recent[section]=current;
+ try{
+  sessionStorage.setItem(navKey,JSON.stringify({positions,recent}));
+  localStorage.setItem(navKey,JSON.stringify(recent))
+ }catch{}
+}
+function destination(section){
+ if(section==='review'&&current.startsWith('lesson/'))return 'review/'+topics[current.slice(7)]?.ch;
+ if(sectionFor(current)===section)return current;
+ const previous=recent[section];
+ return typeof previous==='string'&&sectionFor(previous)===section?previous:section
+}
+window.addEventListener('pagehide',remember);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)remember()});
+document.addEventListener('click',e=>{
+ const a=e.target.closest('nav a, .hero a');
+ if(!a||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ const section=a.hash.slice(1);
+ if(!['bank','review','errors'].includes(section))return;
+ e.preventDefault();
+ const url=destination(section);
+ if(url===current)scrollTo(0,0);
+ else go(url)
+});
 function go(url){if(url===current)render();else location.hash=url}
 function back(){
  if(trail.length){restore=trail.pop();go(restore.url)}
- else go(active?'bank/'+active.q.ch:current.startsWith('lesson')?'review':'home')
+ else go(active?'bank/'+active.q.ch:current.startsWith('lesson/')?destination('review'):'home')
 }
 function header(page){
  $('header').innerHTML=h(
- (page==='home'?link('home','<b>∩</b> 离散数学','brand'):btn('back','← 返回上次位置 <kbd>Esc</kbd>','back'))+
+ (page==='home'?link('home','<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#096654"/><path d="M9 23.5V15.5a7 7 0 0 1 14 0v8" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round"/></svg><b>离散数学</b>','brand'):btn('back','← 返回上次位置 <kbd>Esc</kbd>','back'))+
  '<nav>'+nav.map(([url,label])=>link(url,label,page===url?'active':'')).join('')+'</nav>'+
  btn('records',icon('data',17)+'本地记录','records'),'top')
 }
@@ -585,8 +630,10 @@ function stats(){
 
 function render(){
  const url=location.hash.slice(1)||'home';
+ const changed=url!==current;
+ if(changed)remember();
  if(current&&url!==current&&!restore&&!(url.startsWith('quiz/')&&current.startsWith('quiz/'))){
-  trail.push({url:current,y:scrollY,open:[...main.querySelectorAll('details')].map(d=>d.open)});
+  trail.push(snapshot());
   if(trail.length>60)trail.shift()
  }
  if(dialog.open)dialog.close();
@@ -597,10 +644,11 @@ function render(){
  page==='review'?bankPage(k,true):page==='bank'?bankPage(k):page==='errors'?headline('RETRY','错题本')+
  h(link('errors','待订正',k?'':'selected')+link('errors/fixed','已订正',k?'selected':''),'tabs')+
  (k?collection(...groupOf('fixed'),'fixed'):collection(...groupOf('errors'),'errors')):page==='stats'?stats():home();
- const saved=restore;restore=null;
+ const saved=restore||(changed&&sectionFor(url)&&positions[url]);restore=null;
  if(saved)main.querySelectorAll('details').forEach((d,i)=>{if(i<saved.open.length)d.open=saved.open[i]});
  document.title=(active?active.q.title:main.querySelector('h1')?.textContent||'练习')+' · 离散数学自习室';
- scrollTo(0,saved?.y||0)
+ scrollTo(0,saved?.y||0);
+ remember()
 }
 function runGroup(key,id,shuffle=false){
  if(key.startsWith('t-'))return topicDeck(key.slice(2),id);
@@ -629,7 +677,7 @@ document.addEventListener('change',async e=>{
   }catch{toast('无法读取此备份，请选择新版原题库记录')}
  }
  if(e.target.closest('.filters select')){
-  const k=e.target.name;state.filter[k]=e.target.value;if(k==='ch')state.filter.topic='';
+  const k=e.target.name;state.filter[k]=e.target.value;if(k==='ch'&&topics[state.filter.topic]?.ch!==e.target.value&&e.target.value)state.filter.topic='';
   save();render()
  }
 });
@@ -644,7 +692,7 @@ document.addEventListener('click',e=>{
  case 'export':download(locked?localStorage.getItem(storage):JSON.stringify({version:storage,state}),'离散数学-原题记录');break;
  case 'legacy':download(localStorage.getItem('discrete-math.public.v1'),'离散数学-旧版记录');break;
  case 'import':$('#backup').click();break;
- case 'restore':state=incoming;locked=false;save();trail=[];dialog.close();go('stats');break;
+ case 'restore':positions={};recent={};state=incoming;locked=false;save();trail=[];dialog.close();go('stats');break;
  case 'close':dialog.close();break;
  case 'topic':topicDeck(a);break;
  case 'jump':$('#'+a).scrollIntoView();break;
@@ -664,7 +712,7 @@ document.addEventListener('click',e=>{
  case 'finish':{
   const {qs,i}=active,n=qs.findIndex(q=>!rated(q));
   modal('本组小结',`<p>已评 ${done(qs)} / ${qs.length} 题　·　得分 ${total(qs)} / ${done(qs)*5}</p><p>本组还有 ${qs.filter(wrong).length} 题待订正。</p>`+
-  (n>=0?btn('move:'+(n-i),'回到未评题','primary'):link('errors','查看错题本','primary'))+link('bank/'+active.q.ch,'返回题库','ghost'));break
+  (n>=0?btn('move:'+(n-i),'回到未评题','primary'):link('errors','查看错题本','primary'))+link(destination('bank'),'返回题库','ghost'));break
  }
  }
 });
