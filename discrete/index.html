@@ -762,6 +762,7 @@ function showPad(box,open,i=Number(box.dataset.groupIndex)){
 document.addEventListener('focusin',e=>{
  const el=e.target;if(!el.matches?.('textarea.answer'))return;
  const box=el.closest('.editor'),before=el.getBoundingClientRect().top;
+ if(!box.querySelector('.mathPad').hidden)return;
  document.querySelectorAll('.mathPad:not([hidden])').forEach(pad=>{
   if(pad.parentElement!==box)showPad(pad.parentElement,false)
  });
@@ -793,8 +794,8 @@ function typeSymbol(el,s,back=0){
  const start=el.selectionStart-back,end=el.selectionEnd;
  const pair=['{}','[]','()'].includes(s);
  const insert=pair?s[0]+el.value.slice(start,end)+s[1]:s;
- el.focus({preventScroll:true});
- el.setSelectionRange(start,end);
+ if(document.activeElement!==el)el.focus({preventScroll:true});
+ if(back)el.setSelectionRange(start,end);
  // Native editing preserves undo in browsers that support insertText.
  if(!document.execCommand?.('insertText',false,insert)){
   el.setRangeText(insert,start,end,'end');
@@ -802,8 +803,8 @@ function typeSymbol(el,s,back=0){
  }
  if(pair)el.setSelectionRange(start+1,end+1)
 }
-document.addEventListener('pointerdown',e=>{
- if(e.target.closest('.editor button')&&e.pointerType==='mouse')e.preventDefault()
+document.addEventListener('mousedown',e=>{
+ if(e.target.closest('.editor button'))e.preventDefault()
 });
 document.addEventListener('click',e=>{
  const button=e.target.closest('.editor button');if(!button)return;
@@ -815,7 +816,7 @@ document.addEventListener('click',e=>{
  if(button.hasAttribute('data-fold')){showPad(box,false);return}
  if(button.dataset.key)return typeSymbol(el,button.dataset.key);
  const wasHidden=box.querySelector('.mathPad').hidden;
- el.focus({preventScroll:true});
+ if(document.activeElement!==el)el.focus({preventScroll:true});
  if(button.dataset.group!=null)showPad(box,true,Number(button.dataset.group));
  else showPad(box,wasHidden)
 });
@@ -1107,7 +1108,8 @@ const notes=(()=>{
  }
  function fit(){
   const el=$('.memo textarea');if(!el)return;
-  el.style.height='auto';el.style.height=el.scrollHeight+4+'px'
+  const box=el.parentElement;box.style.minHeight=box.offsetHeight+'px';
+  el.style.height='auto';el.style.height=el.scrollHeight+4+'px';box.style.minHeight=''
  }
  function release(){generation++;for(const u of urls)URL.revokeObjectURL(u);urls=[]}
  function showFiles(n){
@@ -1241,7 +1243,7 @@ const notes=(()=>{
   if(e.key==='Escape'&&!dialog.open&&$('.memo.writing')){e.preventDefault();e.stopImmediatePropagation();board.stop()}
  },true);
  document.addEventListener('click',e=>{
-  if($('.memo textarea')&&!e.target.closest('.memo'))hideKeys()
+  if($('.memo textarea')&&!e.composedPath().includes($('.memo')))hideKeys()
  });
  return {entry,update,leave,mount,get current(){return currentNote},get list(){return list}}
 })();
