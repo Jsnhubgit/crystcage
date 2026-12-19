@@ -88,7 +88,8 @@ select,input{border:1px solid #d7e0dc;border-radius:9px;background:white;padding
 .sheet .source{color:var(--green);font-weight:600;letter-spacing:.035em}
 .star{color:#586b6e;font-size:14px;padding:5px}
 .sheet h1{font-size:clamp(26px,2.45vw,34px);margin:15px 0 26px}
-.problem{padding:0 0 34px;min-height:190px;font-size:19px;line-height:2}
+.problem{padding-bottom:2em;font-size:19px;line-height:2}
+.problem>:last-child{margin-bottom:0}
 .problem p{color:#192e36}
 .problem p+p,.solution p+p{margin-top:12px}
 .zoom{display:flex;cursor:zoom-in;margin:19px auto;max-width:100%}
@@ -226,7 +227,7 @@ main{margin:21px auto 64px}
 .numbers{grid-template-columns:repeat(auto-fill,minmax(36px,1fr))}
 .directory{margin-top:14px;padding-top:14px}
 .sheet,.reading{padding:20px}.sheet h1{margin:10px 0 17px;font-size:24px}
-.problem{font-size:17px;min-height:100px;padding-bottom:16px}.problem .graph{margin:12px auto 0}.sheet .solution{margin-bottom:13px}
+.problem{font-size:17px}.problem .graph{margin:12px auto 0}.sheet .solution{margin-bottom:13px}
 .solution{margin-bottom:18px}.solution summary{padding:14px 0}
 .solution>div,.reading{font-size:16px}
 .points{width:100%}.point{flex:1;min-height:39px}
