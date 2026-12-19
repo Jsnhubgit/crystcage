@@ -310,7 +310,15 @@ nav .indicator{position:absolute;bottom:-1px;left:4px;right:4px;height:3px;borde
 @media(max-width:620px) and (max-height:500px) and (orientation:landscape){
  .top{height:auto;flex-wrap:wrap}
  nav{width:100%;gap:4px;order:3;height:40px}
-}</style>
+}
+
+.cloudname{max-width:90px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px;color:var(--green)}
+.records small{font-size:12px;white-space:nowrap}
+#nickname>input{width:100%}
+#nickname label{display:flex;align-items:center;gap:8px;font-size:14px;margin:5px 0 12px}
+#nickname input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:10px 0}
+dialog hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+@media(max-width:420px){.cloudname{max-width:60px}dialog{padding:20px}}</style>
 <!-- KaTeX
 The MIT License (MIT)
 
@@ -416,6 +424,96 @@ function modal(h,body){
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0;
 }
+const nickKey=JSON.parse($('#data').textContent).course.storageKey+'.nick';
+let nick='',syncTimer,busy=false,dirty=false,version=0,statusText='连接中';
+try{nick=localStorage.getItem(nickKey)||''}catch{}
+const cacheKey=()=>nick?nickKey+'.'+nick:storage;
+function badge(){
+ return nick?`<span class="cloudname">${esc(nick)}</span><small>${statusText}</small>`:icon('data',17)+'本地记录'
+}
+function status(s){
+ statusText=s;
+ if($('.records'))$('.records').innerHTML=badge();
+ if($('#cloudstatus'))$('#cloudstatus').textContent=s
+}
+function cloudPanel(){
+ if(nick)return `<p>当前昵称　<b>${esc(nick)}</b>　<small id="cloudstatus">${statusText}</small></p><p>同名者可查看和修改这份记录。退出后恢复本机进度。</p>`+btn('sync','立即同步','primary')+btn('logout','退出昵称','ghost');
+ return `<p>输入昵称即可跨设备同步评分、收藏和最近一道题。首次使用自动创建。</p><p class="note">昵称就是共享存档名。任何知道昵称的人都能查看、修改记录。请用独特的代号，勿填真实姓名。</p>
+ <form id="nickname"><input required maxlength="24" pattern="[\\p{L}\\p{N}_\\-]+" placeholder="昵称 · 字母、数字、中文、_ 或 -" aria-label="昵称" autocomplete="off">
+ <label><input type="checkbox">合并本机的评分与收藏</label><button class="primary">进入并同步</button> <small id="cloudstatus" role="status"></small></form>`
+}
+function readCache(){return parseState(localStorage.getItem(cacheKey()))}
+function switchNick(name,merge){
+ if(locked)return toast('记录读取异常，请先备份');
+ const old=state,prev=nick;
+ try{
+  nick=name;
+  const next=readCache();
+  if(name&&merge){
+   next.history=Array.from(new Map([...next.history,...old.history].map(e=>[e.id+':'+e.time,e])).values()).sort((a,b)=>a.time-b.time);
+   for(const e of next.history)next.scores[e.id]=e.score;
+   for(const q of bank)if(old.stars[q.id]){
+    next.stars[q.id]=true;(next.starTimes??={})[q.id]=Date.now()
+   }
+  }
+  localStorage.setItem(cacheKey(),JSON.stringify(next));localStorage.setItem(nickKey,name);
+  state=next
+ }catch{nick=prev;return toast('无法读取存档，请检查浏览器存储')}
+ version++;busy=false;dirty=false;clearTimeout(syncTimer);trail=[];restore=null;
+ positions={};recent={};dialog.close();status('连接中');go('home');
+ if(nick)syncNow()
+}
+document.addEventListener('submit',e=>{
+ if(e.target.id!=='nickname')return;
+ e.preventDefault();
+ const [input,merge]=e.target.elements;
+ const name=input.value.normalize('NFKC').trim().toLowerCase();
+ if(/^[\p{L}\p{N}_-]{1,24}$/u.test(name))switchNick(name,merge.checked)
+});
+function schedule(){
+ if(!nick||locked)return;
+ dirty=true;status('待同步');clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,350)
+}
+async function syncNow(){
+ if(!nick||busy||locked)return;clearTimeout(syncTimer);
+ const v=version;
+ busy=true;dirty=false;
+ const d=state.decks[state.last];
+ const data={history:state.history.filter((e,i,a)=>i>=a.length-1500||a.findLastIndex(x=>x.id===e.id)===i),stars:Object.keys(state.stars).map(id=>({id,on:state.stars[id],time:state.starTimes?.[id]||1})),last:d?{id:d.cursor,time:d.time}:null};
+ const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),14000);
+ try{
+  const res=await fetch('https://discrete-room-sync-39873.jason-cheng.chatgpt.site/sync',{method:'POST',credentials:'omit',body:JSON.stringify({name:nick,data}),signal:abort.signal});
+  if(!res.ok)throw Error();
+  const remote=await res.json();
+  if(v!==version||dirty)return;
+  const before=JSON.stringify([state.history,state.stars,state.last]);
+  state.history=remote.history.filter(e=>Object.hasOwn(byId,e.id));
+  for(const e of state.history)state.scores[e.id]=e.score;
+  for(const e of remote.stars)if(Object.hasOwn(byId,e.id)){
+   state.stars[e.id]=e.on;(state.starTimes??={})[e.id]=e.time
+  }
+  const last=remote.last,q=byId[last?.id];
+  if(q&&last.time>(d?.time||0)){
+   const key='t-'+q.topic;
+   state.decks[key]={label:topics[q.topic].name,ids:topicQs(q.topic).map(x=>x.id),cursor:q.id,time:last.time};state.last=key
+  }
+  localStorage.setItem(cacheKey(),JSON.stringify(state));status('已同步');
+  if(before!==JSON.stringify([state.history,state.stars,state.last])&&!dialog.open){
+   if(active){
+    const item=active.q;
+    $('.star').outerHTML=starButton(item);$('.grading').innerHTML=grading(item);
+    const opened=$('.directory').open;
+    $('.navigator').innerHTML=navigatorHtml();$('.directory').open=opened
+   }else if(!document.activeElement.matches('input,select')&&!current.startsWith('lesson')){
+    const y=scrollY;render();scrollTo(0,y)
+   }
+  }
+ }catch{if(v===version)status('待同步')}
+ finally{clearTimeout(timer);if(v===version){busy=false;if(dirty)schedule()}}
+}
+window.addEventListener('online',syncNow);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden||dirty)syncNow()});
+setInterval(()=>{if(!document.hidden)syncNow()},45000)
 const {course,topics,bank,diagrams}=JSON.parse($('#data').textContent);
 const lessons=Object.values(topics),chapters=[1,2,3],byId=Object.fromEntries(bank.map(q=>[q.id,q]));
 const storage=course.storageKey;
@@ -432,8 +530,8 @@ function parseState(raw){
  return s
 }
 let state=empty(),locked=false;
-try{state=parseState(localStorage.getItem(storage))}catch{locked=true;toast('记录读取异常，已暂停写入。可先导出备份。')}
-function save(){try{if(!locked)localStorage.setItem(storage,JSON.stringify(state))}catch{toast('保存失败，请导出学习记录')}}
+try{state=readCache()}catch{locked=true;toast('记录读取异常，已暂停写入。可先导出备份。')}
+function save(){try{if(!locked){localStorage.setItem(cacheKey(),JSON.stringify(state));schedule()}}catch{toast('保存失败，请导出学习记录')}}
 const h=(body,cls='')=>`<div class="${cls}">${body}</div>`;
 const fmt=s=>s.split('$').map((part,i)=>i%2?`<span class="math">${katex.renderToString(part,{output:'htmlAndMathml'})}</span>`:esc(part)).join('');
 const para=s=>`<p>${fmt(s)}</p>`;
@@ -601,7 +699,7 @@ function header(page){
  $('header').innerHTML=h(
  (page==='home'?link('home','<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#096654"/><path d="M9 23.5V15.5a7 7 0 0 1 14 0v8" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round"/></svg><b>离散数学</b>','brand'):btn('back','← 返回上次位置 <kbd>Esc</kbd>','back'))+
  '<nav>'+nav.map(([url,label])=>link(url,label+(page===url?'<i class="indicator" aria-hidden="true"></i>':''),page===url?'active':'')).join('')+'</nav>'+
- btn('records',icon('data',17)+'本地记录','records'),'top')
+ btn('records',badge(),'records'),'top')
 }
 function headline(k,t,r=''){
  return row(h(`<small class="over">${k}</small><h1>${t}</h1>`),r)
@@ -725,7 +823,7 @@ function feedback(el,frames,duration){
 }
 function toggleStar(){
  const {q}=active,button=$('.star'),on=!favorite(q);
- state.stars[q.id]=on;
+ state.stars[q.id]=on;(state.starTimes??={})[q.id]=Date.now();
  save();
  button.classList.toggle('on',on);
  button.setAttribute('aria-pressed',on);
@@ -805,7 +903,7 @@ function runGroup(key,id,shuffle=false){
 }
 function records(){
  let old=false;try{old=!!localStorage.getItem('discrete-math.public.v1')}catch{}
- modal('本地记录',`<p>记录保存在当前浏览器中。各组分别记住位置，同一道题在不同入口共享最新自评分。</p>`+btn('export','导出记录','primary')+btn('import','导入记录','ghost')+'<input hidden type="file" accept=".json" id="backup">'+
+ modal('昵称同步',cloudPanel()+'<hr>'+`<p>各组分别记住位置，同一道题在不同入口共享最新自评分。</p>`+btn('export','导出记录','primary')+btn('import','导入记录','ghost')+'<input hidden type="file" accept=".json" id="backup">'+
  (old?'<p>旧题库记录仍保留在原位置，未计入本次成绩。</p>'+btn('legacy','导出旧题库记录','sub'):''))
 }
 let incoming;
@@ -830,8 +928,10 @@ document.addEventListener('click',e=>{
  switch(op){
  case 'zoom':modal('题图',b.innerHTML);break;
  case 'back':back();break;
+ case 'logout':switchNick('',false);break;
+ case 'sync':dialog.close();status('同步中');syncNow();break;
  case 'records':records();break;
- case 'export':download(locked?localStorage.getItem(storage):JSON.stringify({version:storage,state}),'离散数学-原题记录');break;
+ case 'export':download(locked?localStorage.getItem(cacheKey()):JSON.stringify({version:storage,state}),'离散数学-原题记录');break;
  case 'legacy':download(localStorage.getItem('discrete-math.public.v1'),'离散数学-旧版记录');break;
  case 'import':$('#backup').click();break;
  case 'restore':positions={};recent={};state=incoming;locked=false;save();trail=[];dialog.close();go('stats');break;
@@ -915,6 +1015,6 @@ function changePage(){
  })
 }
 window.addEventListener('hashchange',changePage);
-render()</script>
+render();syncNow()</script>
 </body>
 </html>
