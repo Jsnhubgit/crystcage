@@ -1371,7 +1371,7 @@ function quiz(key,id){
  ${row(`<small class="source">${q.loc}</small>`,h(notes.entry()+starButton(q),'sheetTools'))}
  <h1>${q.title}</h1><div class="problem">${blocksHtml(q.stem,q.title)}</div>
  <details class="solution"><summary><span>查看参考解答</span></summary><div><div class="keypoints"><strong>参考得分点</strong>${blocksHtml(q.keypoints,q.title)}</div><strong class="reasonTag">解题过程</strong>${blocksHtml(q.solution,q.title)}</div></details>
- <div class="grading">${grading(q)}</div><section class="memo" hidden></section>
+ <section class="memo" hidden></section><div class="grading">${grading(q)}</div>
  </section><aside class="navigator">${navigatorHtml()}</aside></div>`
 }
 function starButton(q){return btn('star',icon('star',18)+(favorite(q)?'已收藏':'收藏'),'star '+(favorite(q)?'on':''),'aria-pressed="'+favorite(q)+'" title="快捷键 K"')}
