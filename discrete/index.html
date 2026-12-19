@@ -1403,21 +1403,21 @@ function grading(q){
  h([0,1,2,3,4,5].map(n=>btn('score:'+n,n,'point','aria-label="'+n+' 分" aria-pressed="'+(state.scores[q.id]===n)+'"')).join(''),'points'))
 }
 
-function followingGroup(){
+function followingGroup(step=1){
  const {key,q}=active;
  if(/^d-[123]$/.test(key)){
-  const id=String(chapters[(chapters.indexOf(Number(key.slice(2)))+1)%chapters.length]);
+  const id=String(chapters[(chapters.indexOf(Number(key.slice(2)))+step+chapters.length)%chapters.length]);
   return {id,label:course.chapters[id]}
  }
  const groups=lessons.filter(t=>topicQs(t.id).length);
- const t=groups[(groups.findIndex(t=>t.id===q.topic)+1)%groups.length];
+ const t=groups[(groups.findIndex(t=>t.id===q.topic)+step+groups.length)%groups.length];
  return {id:'t-'+t.id,label:t.name}
 }
 function navigatorHtml(){
  const {key,d,q,qs,i}=active;
  return `<div class="navbox">${row(`<small>${esc(d.label)}</small>`,`<strong>${i+1} / ${qs.length}</strong>`)}
  ${progress(qs)}
- ${row(btn('move:-1','← 上一题','ghost',i?'':'disabled'),btn('move:1',i+1===qs.length?'下一组 →':'下一题 →','primary',i+1===qs.length?'title="'+esc(followingGroup().label)+'"':''))}
+ ${row(btn('move:-1',i?'← 上一题':'← 上一组','ghost',i?'':'title="'+esc(followingGroup(-1).label)+'"'),btn('move:1',i+1===qs.length?'下一组 →':'下一题 →','primary',i+1===qs.length?'title="'+esc(followingGroup().label)+'"':''))}
  <details class="directory" ${qs.length<=12?'open':''}><summary>题目目录　<small>已评 ${done(qs)} 题</small></summary>
  ${h(qs.map((item,j)=>btn('move:'+(j-i),numbered(j+1)+(favorite(item)?'<sup>★</sup>':''),(rated(item)?wrong(item)?'retry':'ok':'')+(i===j?' here':''),`title="${esc(item.title)} · ${rated(item)?state.scores[item.id]+' 分':'未评'}" aria-label="第 ${j+1} 题 ${esc(item.title)}"`)).join(''),'numbers')}</details>
  </div>${link('lesson/'+q.topic,icon('book',17)+topics[q.topic].name,'revisit')}
@@ -1428,7 +1428,7 @@ function move(n,relative=false){
  const pending=relative?d.ids.indexOf(location.hash.split('/')[2]):-1;
  const id=d.ids[(pending<0?i:pending)+n];
  if(id&&n)location.hash='quiz/'+key+'/'+id;
- else if(n===1&&i===d.ids.length-1&&current===location.hash.slice(1))runGroup(followingGroup().id)
+ else if(((n===1&&i===d.ids.length-1)||(n===-1&&i===0))&&current===location.hash.slice(1))runGroup(followingGroup(n).id)
 }
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
