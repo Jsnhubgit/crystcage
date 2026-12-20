@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+  <meta name="room-build" content="5c2b805cd2791c75">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>离散数学期末自习室</title>
@@ -641,9 +642,9 @@ function parseState(raw){
  if(!Object.values(s.fig).every(n=>Number.isSafeInteger(n)&&n>=0))throw Error();
  return s
 }
-let state=empty(),locked=false;
+let state=empty(),locked=false,saveFailed=false;
 try{state=readCache()}catch{locked=true;toast('记录读取异常，已暂停写入。可先导出备份。')}
-function save(){try{if(!locked){localStorage.setItem(cacheKey(),JSON.stringify(state));schedule()}}catch{toast('保存失败，请导出学习记录')}}
+function save(){try{if(!locked){localStorage.setItem(cacheKey(),JSON.stringify(state));saveFailed=false;schedule()}}catch{saveFailed=true;toast('保存失败，请导出学习记录')}}
 const h=(body,cls='')=>`<div class="${cls}">${body}</div>`;
 const fmt=s=>s.split('$').map((part,i)=>i%2?`<span class="math">${katex.renderToString(part,{output:'htmlAndMathml'})}</span>`:esc(part)).join('');
 const para=s=>`<p>${fmt(s)}</p>`;
@@ -939,9 +940,11 @@ const noteStore=(()=>{
   n.status=message;
   if(n.name===nick)notes.update(n,changed)
  }
+ let writes=0,failedWrite=false;
  function persist(n){
+  writes++;
   const {name,id,doc,rev,dirty,pending,updated}=n;
-  return run('notes','put',{name,id,doc,rev,dirty,pending,updated},n.key).catch(()=>{signal(n,'本机存储失败');return false})
+  return run('notes','put',{name,id,doc,rev,dirty,pending,updated},n.key).catch(()=>{failedWrite=true;signal(n,'本机存储失败');return false}).finally(()=>writes--)
  }
  function acquire(name,id){
   const key=name+'/'+id;
@@ -998,6 +1001,9 @@ const noteStore=(()=>{
   clearTimeout(n.timer);if(n.name)n.timer=setTimeout(()=>sync(n),700)
  }
  async function attach(n,file,photo){
+  writes++;try{return await storeFile(n,file,photo)}finally{writes--}
+ }
+ async function storeFile(n,file,photo){
   if(!file.size||file.size>12*1024*1024)throw Error('每个文件须非空且不超过 12 MB');
   if(n.doc.files.length>=16)throw Error('每题最多 16 个附件');
   const meta={id:random(),size:file.size,name:file.name||'图片',type:file.type,photo};
@@ -1030,7 +1036,8 @@ const noteStore=(()=>{
  addEventListener('online',retry);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)retry()});
  setInterval(()=>{if(!document.hidden&&nick)retry()},45000);
- return {has,acquire,sync,change,attach,file,index,retry}
+ const canRefresh=()=>!failedWrite&&!writes&&![...cache.values()].some(n=>n.dirty||n.busy||n.conflict);
+ return {has,acquire,sync,change,attach,file,index,retry,canRefresh}
 })();
 // Coordinates are in a 1000 × 680 paper space; display size never changes saved strokes.
 function inkBoard(root,n,onEdit){
@@ -1306,6 +1313,75 @@ const notes=(()=>{
  });
  return {entry,update,leave,mount,get current(){return currentNote},get list(){return list}}
 })();
+function watchRelease(){
+ if(!/^https?:$/.test(location.protocol))return;
+ const build=document.querySelector('meta[name="room-build"]').content;
+ const key='discrete.update.v1';
+ let previous;
+ try{
+  previous=JSON.parse(sessionStorage.getItem(key)||'null');
+  if(previous?.resume){
+   if(previous.hash===location.hash&&previous.name===nick&&Date.now()-previous.time<60000){
+    restore=previous.resume;
+    trail=previous.trail||[];
+   }
+   delete previous.resume;
+   delete previous.trail;
+   sessionStorage.setItem(key,JSON.stringify(previous))
+  }
+ }catch{return}
+ let last=0,activity=Date.now(),waiting='',checking=false;
+ const pointers=new Set();
+ function touch(){activity=Date.now()}
+ for(const type of ['keydown','input','scroll','wheel','focusin','hashchange'])addEventListener(type,touch,true);
+ addEventListener('pointerdown',e=>{pointers.add(e.pointerId);touch()},true);
+ for(const type of ['pointerup','pointercancel'])addEventListener(type,e=>{pointers.delete(e.pointerId);touch()},true);
+ addEventListener('blur',()=>pointers.clear());
+ function apply(){
+  if(!waiting||checking||document.hidden||!navigator.onLine||Date.now()-activity<45000)return;
+  if(saveFailed||busy||dirty||locked||dialog.open||transition||pointers.size||!noteStore.canRefresh())return;
+  if(document.querySelector('.memo.writing,input:focus,textarea:focus,select:focus,[contenteditable]:focus')||!getSelection()?.isCollapsed)return;
+  if(current!==(location.hash.slice(1)||'home'))return;
+  const url=new URL(location.href);
+  url.searchParams.set('v',waiting);
+  try{
+   sessionStorage.setItem(key,JSON.stringify({from:build,to:waiting,time:Date.now(),hash:location.hash,name:nick,resume:snapshot(),trail}))
+  }catch{return}
+  waiting='';
+  location.replace(url.href)
+ }
+ async function check(){
+  if(checking||document.hidden||!navigator.onLine||Date.now()-last<60000)return;
+  checking=true;last=Date.now();
+  const url=new URL(location.href);
+  url.search='?check='+last;
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+  try{
+   const res=await fetch(url,{cache:'no-store',headers:{Range:'bytes=0-511'},signal:controller.signal});
+   if(!res.ok||!res.body){waiting='';return}
+   const reader=res.body.getReader();
+   let head='';
+   const decoder=new TextDecoder();
+   while(head.length<512&&!head.includes('<title>')){
+    const {value,done}=await reader.read();
+    if(done)break;
+    head+=decoder.decode(value.subarray(0,512),{stream:true})
+   }
+   reader.cancel().catch(()=>{});
+   const next=head.match(/<meta name="room-build" content="([a-f0-9]{16})">/)?.[1];
+   if(!next||next===build){waiting='';return}
+   if(previous&&Date.now()-previous.time<1800000&&[previous.from,previous.to].includes(next))return;
+   if(next!==waiting){waiting=next;touch();toast('发现新版，空闲时将自动更新并返回当前位置')}
+  }catch{waiting=''}finally{clearTimeout(timer);checking=false}
+ }
+ addEventListener('offline',()=>{waiting='';last=0});
+ function resume(){touch();check()}
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)resume()});
+ for(const type of ['pageshow','online'])addEventListener(type,resume);
+ setInterval(check,300000);
+ setInterval(apply,3000);
+ check()
+}
 const nav=[['home','首页'],['review','复习区'],['bank','题目区'],['errors','错题本'],['stats','学习统计']];
 let current='',trail=[],restore=null,active=null;
 // Store navigation separately from grades and backups. Only the active tab owns its scroll positions.
@@ -1687,6 +1763,7 @@ function changePage(){
   root.style.removeProperty('--leave-x')
  })
 }
+watchRelease();
 noteStore.retry();
 window.addEventListener('hashchange',changePage);
 render();syncNow()</script>
