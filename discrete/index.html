@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta name="room-build" content="1ef577a90d0d289b">
+  <meta name="room-build" content="41d0200123cbec6a">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>离散数学期末自习室</title>
@@ -349,7 +349,7 @@ header{box-shadow:0 3px 12px #142e3305}
 .memoTools{position:sticky;top:106px;display:grid;align-self:start;background:#f4f7f6;border-radius:14px;padding:3px;gap:4px;border:1px solid #e4ebe8}
 .memoTools button{height:43px;border-radius:10px;color:#47645d}
 .memoTools button[aria-pressed=true],.memoTools button:hover{background:white;color:var(--green);box-shadow:0 2px 7px #25423617}
-.answer{display:block;resize:none;border:0;outline:none;background:none;width:100%;overflow:hidden;color:var(--ink);font:inherit;line-height:1.85;min-height:68px;padding:3px;overflow-wrap:anywhere}
+.answer,.barText{display:block;resize:none;border:0;outline:none;background:none;width:100%;overflow:hidden;color:var(--ink);font:inherit;line-height:1.85;min-height:68px;padding:3px;overflow-wrap:anywhere}
 .answer:placeholder-shown{min-height:110px}
 .answer::placeholder{color:#82908e}
 .memo .editor:has(+.paperArea canvas) .answer:placeholder-shown:not(:focus){min-height:0;height:0!important;padding:0}
@@ -401,7 +401,7 @@ body:has(.memo.wide){overflow:hidden}
  .mathPad{padding:6px}.symbolKeys{grid-template-columns:repeat(5,1fr)}.mathPad small{display:none}
  .padHead,.padTabs,.inkbar,.inkopts{font-size:12px}.pens button,.inkopts button{padding:3px 5px}
  .inkbar{top:92px;scroll-margin-top:94px;padding:4px}.swatches{padding:4px 0}.swatches button{width:25px}
- .keypoints{padding:12px}.memo .answer{font-size:16px}
+ .keypoints{padding:12px}.memo .answer,.memo .barText{font-size:16px}
  .memo .mathPad:not([style]){margin-right:0;position:relative;z-index:2}
  .memo:has(.mathPad:not([hidden])) .memoTools{position:static;align-self:end}
 }
@@ -431,7 +431,14 @@ body:has(.memo.wide){overflow:hidden}
 @media(max-width:380px){
  .proof .keypoints .table td,.proof .keypoints .table th{padding:5px 3px;min-width:0;white-space:normal}
  .proof .keypoints .table .katex{font-size:1em}
-}</style>
+}
+
+.memo .editor{position:relative}
+.memo .barText{position:absolute;bottom:0;left:0;pointer-events:none;user-select:none;white-space:pre-wrap;word-break:break-word}
+.barText span{background:linear-gradient(currentColor,currentColor) left .17em/100% max(1px,.075em) no-repeat}
+.memo textarea.hasBars{color:transparent;caret-color:var(--ink)}
+.memo textarea.hasBars::selection{color:transparent;background:#9cdbcd80}
+@media(forced-colors:active){.memo .barText{display:none}.memo textarea.hasBars{color:CanvasText}}</style>
 <!-- KaTeX
 The MIT License (MIT)
 
@@ -862,7 +869,7 @@ function complement(el){
   return
  }
  const selected=value.slice(a,b);
- const marked=selected.replace(/([^\s\u0305])\u0305?/gu,(_,ch)=>ch+bar);
+ const marked=selected.replace(/([^\r\n\u0305])\u0305?/gu,(_,ch)=>ch+bar);
  if(marked!==selected)typeSymbol(el,marked)
 }
 function typeSymbol(el,s,back=0){
@@ -1183,15 +1190,33 @@ const notes=(()=>{
   return `<div class="memohead"><button class="memoFold" aria-expanded="true"><strong>${icon('note',17)}我的批注</strong><small>收起 ⌃</small></button><button class="memoStatus"></button></div>
   <div class="memoWrap"><div class="memoBody"><div class="editor" data-group-index="${group}">
   <div class="mathPad" hidden><div class="padHead"><span class="grip">⠿　符号键盘</span><button data-home>归位</button><button data-fold aria-label="收起键盘">×</button></div><div class="padBody">${padRow(group)}</div></div>
-  <textarea class="answer" rows="1" aria-label="批注内容" placeholder="写下思路、易错点，或用右侧工具添加手写和附件"></textarea><button class="togglePad" hidden>Ω</button></div>
+  <textarea class="answer" rows="1" aria-label="批注内容" placeholder="写下思路、易错点，或用右侧工具添加手写和附件"></textarea><div class="barText" aria-hidden="true" hidden></div><button class="togglePad" hidden>Ω</button></div>
   <div class="paperArea"><div class="inkbar"></div><div class="papers"></div></div><div class="attachments"></div></div>
   <div class="memoTools" role="group" aria-label="批注方式">${tool('type','键入')}${tool('draw','手写')}${tool('photo','上传图片')}${tool('file','上传文件')}</div></div>
   <input hidden type="file" multiple accept="image/*" id="pickPhoto"><input hidden type="file" multiple id="pickFile">`
  }
+ // Keep plain text for editing, clipboard and sync. One line per marked run.
+ function paintBars(el){
+  const layer=el.nextElementSibling;
+  const value=el.value;
+  layer.replaceChildren();
+  layer.hidden=!value.includes('\u0305');
+  el.classList.toggle('hasBars',!layer.hidden);
+  if(layer.hidden)return;
+  layer.style.height=el.style.height;
+  let pos=0;
+  for(const m of value.matchAll(/(?:[^\r\n\u0305]\u0305+)+/gu)){
+   const run=document.createElement('span');
+   run.textContent=m[0].replaceAll('\u0305','');
+   layer.append(value.slice(pos,m.index),run);
+   pos=m.index+m[0].length
+  }
+  layer.append(value.slice(pos));
+ }
  function fit(){
   const el=$('.memo textarea');if(!el)return;
   const box=el.parentElement;box.style.minHeight=box.offsetHeight+'px';
-  el.style.height='auto';el.style.height=el.scrollHeight+4+'px';box.style.minHeight=''
+  el.style.height='auto';el.style.height=el.scrollHeight+4+'px';box.style.minHeight='';paintBars(el)
  }
  function release(){generation++;for(const u of urls)URL.revokeObjectURL(u);urls=[]}
  function showFiles(n){
