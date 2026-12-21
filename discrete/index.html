@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta name="room-build" content="d2ed7a1150a57543">
+  <meta name="room-build" content="1ef577a90d0d289b">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>离散数学期末自习室</title>
@@ -858,7 +858,7 @@ function complement(el){
  if(a===b){
   const left=value.slice(0,a);
   if(left.endsWith(bar)||value[a]===bar)return;
-  typeSymbol(el,/[A-Za-zΑ-Ωα-ω]$/.test(left)?bar:'C'+bar);
+  if(/[A-Za-zΑ-Ωα-ω]$/.test(left))typeSymbol(el,bar);
   return
  }
  const selected=value.slice(a,b);
