@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta name="room-build" content="12b8d7e1759d80f2">
+  <meta name="room-build" content="7fb3cc3cc6f11f01">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>离散数学期末自习室</title>
@@ -663,7 +663,7 @@ html.winter{--bg:#eef5fa;--ink:#152e43;--text:#2b4457;--muted:#536a7a;--line:#d9
  opacity:.93
 }
 .winter .reading:before{rotate:3deg;background-color:#237369}
-.winter .problem{padding-bottom:1.25em;background:repeating-linear-gradient(transparent 0 calc(2em - 1px),#568dba1a calc(2em - 1px) 2em)}
+.winter .problem{padding-bottom:1.25em}
 .winter .problem p{color:#152b3f}
 .winter .sheet .source,.winter .tile>small,.winter .stamp{
  background-image:var(--paper-grain),repeating-linear-gradient(125deg,#ffffff35 0 4px,transparent 4px 9px);clip-path:var(--rip);border-radius:0;
@@ -672,7 +672,7 @@ html.winter{--bg:#eef5fa;--ink:#152e43;--text:#2b4457;--muted:#536a7a;--line:#d9
 .winter .tile:nth-child(even)>small,.winter .chapter:nth-child(even) .stamp{rotate:1.1deg}
 .winter .sheet .source{padding-inline:11px;background-color:#def0f6}
 .winter .tile h3{margin-top:12px}
-.winter .tile,.winter .chapter{background:var(--paper-grain),repeating-linear-gradient(transparent 0 28px,#56759712 28px 29px),#fffdf8}
+.winter .tile,.winter .chapter{background:var(--paper-grain),#fffdf8}
 .winter .tile:after{
  content:"";pointer-events:none;position:absolute;inset:0 0 auto auto;border-radius:0 13px 0 11px;
  background:linear-gradient(45deg,#ecdfc5 44%,#c1ac8b 49%,#f7f2e9 51%);width:19px;height:19px;box-shadow:-1px 2px 3px #62482917
@@ -2341,6 +2341,10 @@ function lesson(t){
  <small>${t.file} · 总复习 ${t.review} 页</small>
  <section id="related">${title('对应练习',btn('topic:'+t.id,'进入本组 →','sub'))}${listQs(qs,'t-'+t.id)}</section></article>`,'reader')
 }
+// Keep ordered pairs intact when long lists wrap on small screens.
+function wrapPairs(stem){
+  return stem.replace(/\$[^$]+\$/g, math => math.replace(/\(\w+,\w+\),(?=\(\w+,\w+\))/g, pair => pair+'$ $'));
+}
 function quiz(key,id){
  if(!Object.hasOwn(byId,id))return bankPage();
  const t=topics[byId[id].topic];
@@ -2358,7 +2362,7 @@ function quiz(key,id){
  state.last=key;d.cursor=id;d.time=Date.now();save();
  return `<div class="workspace"><section class="sheet">
  ${row(`<small class="source">${q.loc}</small>`,h(notes.entry()+starButton(q),'sheetTools'))}
- <h1>${q.title}</h1><div class="problem">${blocksHtml(q.stem,q.title)}</div>
+ <h1>${q.title}</h1><div class="problem">${blocksHtml(wrapPairs(q.stem),q.title)}</div>
  <details class="solution"><summary><span>查看参考解答</span></summary><div><div class="proof">${solutionHtml(q)}</div></div></details>
  <section class="memo" hidden></section><div class="grading">${grading(q)}</div>
  </section><aside class="navigator">${navigatorHtml()}</aside></div>`
