@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta name="room-build" content="5c2b805cd2791c75">
+  <meta name="room-build" content="d2ed7a1150a57543">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>离散数学期末自习室</title>
@@ -361,7 +361,7 @@ header{box-shadow:0 3px 12px #142e3305}
 .padHead,.inkbar,.padTabs{font-size:14px}
 .padHead button{padding:0 6px}
 .padTabs,.symbolKeys{display:grid;gap:4px;margin:7px 0}
-.padTabs{grid-template-columns:repeat(4,1fr)}
+.padTabs{grid-template-columns:repeat(5,minmax(0,1fr))}.padTabs button{padding-inline:2px}.padTabs [data-complement]{font:600 18px Cambria,serif;background:#f5f7f6;color:var(--green)}
 .symbolKeys{grid-template-columns:repeat(10,1fr)}
 .symbolKeys button{background:#f5f7f6;display:flex;flex-direction:column;gap:0;font:21px/1.3 Cambria,serif;padding:4px 0}
 .symbolKeys kbd{border:0;font-size:11px;line-height:16px}
@@ -804,8 +804,8 @@ const shortcuts={'->':'→','<->':'↔','=>':'→','!=':'≠','<=':'≤','>=':'�
  '\\forall':'∀','\\exists':'∃','\\in':'∈','\\notin':'∉','\\neg':'¬','\\land':'∧','\\lor':'∨','\\to':'→','\\iff':'↔','\\cup':'∪','\\cap':'∩','\\subseteq':'⊆','\\subset':'⊂','\\emptyset':'∅','\\times':'×','\\infty':'∞','\\equiv':'≡','\\sum':'∑','\\circ':'∘'};
 function padRow(i){
  const pad=pads[i];
- return '<div class="padTabs">'+pads.map((p,j)=>`<button type="button" data-group="${j}" aria-pressed="${i===j}">${p.title}</button>`).join('')+'</div><div class="symbolKeys">'+
- pad.keys.map((v,j)=>`<button type="button" data-key="${v}" title="${pad.labels[j]} · Alt + ${(j+1)%10}" aria-label="${pad.labels[j]} Alt + ${(j+1)%10}">${v}<kbd>${(j+1)%10}</kbd></button>`).join('')+'</div><small>Alt + 数字插入，Alt + ↑↓ 或 ←→ 换组。输入 \\forall 或 -&gt; 后按 Tab 转换。</small>'
+ return '<div class="padTabs">'+pads.map((p,j)=>`<button type="button" data-group="${j}" aria-pressed="${i===j}">${p.title}</button>`).join('')+'<button type="button" data-complement title="补集 · Alt + - · 给前一个字母或选中内容加横线" aria-label="补集 Alt + -">C̅</button></div><div class="symbolKeys">'+
+ pad.keys.map((v,j)=>`<button type="button" data-key="${v}" title="${pad.labels[j]} · Alt + ${(j+1)%10}" aria-label="${pad.labels[j]} Alt + ${(j+1)%10}">${v}<kbd>${(j+1)%10}</kbd></button>`).join('')+'</div><small>Alt + - 补集，Alt + 数字插入，Alt + ↑↓ 或 ←→ 换组。输入 \\forall 或 -&gt; 后按 Tab 转换。</small>'
 }
 let padPosition=null,dragPad=null;
 function placePad(pad){
@@ -852,6 +852,19 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])document.a
  if(dragPad?.id===e.pointerId){dragPad.pad.classList.remove('dragging');dragPad=null}
 });
 addEventListener('resize',()=>document.querySelectorAll('.mathPad:not([hidden])').forEach(placePad));
+function complement(el){
+ const {value,selectionStart:a,selectionEnd:b}=el;
+ const bar='\u0305';
+ if(a===b){
+  const left=value.slice(0,a);
+  if(left.endsWith(bar)||value[a]===bar)return;
+  typeSymbol(el,/[A-Za-zΑ-Ωα-ω]$/.test(left)?bar:'C'+bar);
+  return
+ }
+ const selected=value.slice(a,b);
+ const marked=selected.replace(/([^\s\u0305])\u0305?/gu,(_,ch)=>ch+bar);
+ if(marked!==selected)typeSymbol(el,marked)
+}
 function typeSymbol(el,s,back=0){
  const start=el.selectionStart-back,end=el.selectionEnd;
  const pair=['{}','[]','()'].includes(s);
@@ -876,6 +889,7 @@ document.addEventListener('click',e=>{
   box.scrollIntoView({block:'nearest'});return
  }
  if(button.hasAttribute('data-fold')){showPad(box,false);return}
+ if(button.hasAttribute('data-complement'))return complement(el);
  if(button.dataset.key)return typeSymbol(el,button.dataset.key);
  const wasHidden=box.querySelector('.mathPad').hidden;
  if(document.activeElement!==el)el.focus({preventScroll:true});
@@ -887,6 +901,7 @@ document.addEventListener('keydown',e=>{
  if(!el.matches?.('textarea.answer')||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey)return;
  const box=el.closest('.editor'),i=Number(box.dataset.groupIndex);
  if(e.altKey&&!e.shiftKey){
+  if(e.code==='Minus'||e.code==='NumpadSubtract'){e.preventDefault();complement(el);return}
   if(/^Digit\d$|^Numpad\d$/.test(e.code)){
    e.preventDefault();showPad(box,true);typeSymbol(el,pads[i].keys[(Number(e.code.at(-1))+9)%10])
   }else if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
