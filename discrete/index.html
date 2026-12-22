@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta name="room-build" content="7dad3ae013c8150f">
+  <meta name="room-build" content="d005ad0d5ff2c976">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>离散数学期末自习室</title>
@@ -682,10 +682,6 @@ html.winter{--bg:#eef5fa;--ink:#152e43;--text:#2b4457;--muted:#536a7a;--line:#d9
 
 .trailLight{position:fixed;pointer-events:none;z-index:-2;transform-origin:0 50%;height:1.5px;width:clamp(56px,8vw,135px);background:linear-gradient(90deg,#fffbe1,#bde8ffac 30%,transparent);border-radius:50%}
 .trailLight:before{content:"";display:block;position:absolute;left:-2px;top:-1.5px;width:4px;height:4px;background:#ffffed;box-shadow:0 0 5px #fff,0 0 12px 3px #8fd6ff;border-radius:50%}
-.twinkle{position:fixed;pointer-events:none;z-index:-2;background:radial-gradient(closest-side,#fffbd5 7%,#ffc05769 39%,transparent 100%)}
-.twinkle:before{content:"";position:absolute;inset:9%;background:#fffff0;clip-path:polygon(50% 0,55% 43%,91% 50%,55% 57%,50% 100%,45% 57%,9% 50%,45% 43%)}
-
-
 /* Frosted stationery, polished enamel controls and woven trim. */
 .winter .metrics,.winter .list,.winter .side,.winter .empty{
  background:var(--paper-grain),linear-gradient(113deg,#f3f9fe,#fffef9 43%,#f1f8fe);
@@ -2356,12 +2352,15 @@ let skyTimer,glimmer=()=>{};
 function meteorsAllowed(){
  return isWinter()&&!document.hidden&&!stillSky.matches&&!!Element.prototype.animate
 }
-// A short highlight on exposed stars every three seconds. Leave the
-// underlying star field and paper untouched between glints.
-let lightsTimer,glowTimer,cycle=0;
+// Fade the original stars down and back to their resting brightness.
+// There is no additive glow, even at the peak of the cycle.
+let lightsTimer,cycle=0;
+let dimTimer,dimmed=[];
 function releaseLights(){
- clearTimeout(lightsTimer);clearTimeout(glowTimer);
- document.querySelectorAll('.twinkle').forEach(el=>el.remove())
+ clearTimeout(lightsTimer);
+ clearTimeout(dimTimer);
+ for(const el of dimmed)el.style.removeProperty("opacity");
+ dimmed=[]
 }
 function shine(){
  if(!meteorsAllowed())return;
@@ -2371,25 +2370,21 @@ function shine(){
  const spots=[];
  for(const star of sky.querySelectorAll('.skySpark')){
   const r=star.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
-  if(x>=0&&x<innerWidth&&y>=0&&y<innerHeight&&document.elementFromPoint(x,y)?.matches('html,body,main,.workspace,.reader,.navigator,.grid,.tabs')){
-   spots.push({x,y,size:Math.min(48,Math.max(22,r.height*2.4))})
-  }
+  if(x>=0&&x<innerWidth&&y>=0&&y<innerHeight&&document.elementFromPoint(x,y)?.matches('html,body,main,.workspace,.reader,.navigator,.grid,.tabs'))spots.push(star.parentNode)
  }
- if(!spots.length)spots.push({x:innerWidth*(cycle%2?.85:.15),y:document.querySelector('header').getBoundingClientRect().bottom+12,size:22});
- const stars=Array.from({length:Math.min(2,spots.length)},(_,i)=>{
-  const {x,y,size}=spots[(cycle+i)%spots.length],el=document.createElement('i');
-  el.className='twinkle';el.setAttribute('aria-hidden','true');
-  el.style.cssText='width:'+size+'px;height:'+size+'px;left:'+(x-size/2)+'px;top:'+(y-size/2)+'px';
-  sky.after(el);return el
- });
+ if(!spots.length)return;
+ dimmed=Array.from({length:Math.min(spots.length,3)},(_,i)=>spots[(cycle+i)%spots.length]);
  cycle++;
  const start=performance.now();
  function fade(){
-  const t=(performance.now()-start)/540;
-  if(t>=1){stars.forEach(s=>s.remove());return}
-  const opacity=Math.sin(Math.PI*t)**2;
-  for(const el of stars)el.style.opacity=opacity;
-  glowTimer=setTimeout(fade,40)
+  const age=performance.now()-start;
+  if(age>=650){
+   for(const el of dimmed)el.style.removeProperty('opacity');
+   dimmed=[];return
+  }
+  const amount=Math.sin(Math.PI*age/650)**2;
+  for(const el of dimmed)el.style.opacity=1-.62*amount;
+  dimTimer=setTimeout(fade,46)
  }
  fade()
 }
