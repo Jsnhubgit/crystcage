@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta name="room-build" content="6fb55a8d7697c69a">
+  <meta name="room-build" content="eb36ac7405a398da">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>离散数学期末自习室</title>
@@ -412,7 +412,9 @@ body:has(.memo.wide){overflow:hidden}
 .barText span{background:linear-gradient(currentColor,currentColor) left .17em/100% max(1px,.075em) no-repeat}
 .memo textarea.hasBars{color:transparent;caret-color:var(--ink)}
 .memo textarea.hasBars::selection{color:transparent;background:#9cdbcd80}
-@media(forced-colors:active){.memo .barText{display:none}.memo textarea.hasBars{color:CanvasText}}/* Generated from the CSS gradients in tools/washes.cjs. */
+@media(forced-colors:active){.memo .barText{display:none}.memo textarea.hasBars{color:CanvasText}}
+
+.memo .answer:not(.hasBars){field-sizing:content}/* Generated from the CSS gradients in tools/washes.cjs. */
 .winter{
  --night-wash:url(data:image/webp;base64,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);
  --ice-wash:url(data:image/webp;base64,UklGRnYFAABXRUJQVlA4WAoAAAAgAAAAXwAAqwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggiAMAAJAeAJ0BKmAArAA+CQKBQIEEAAAQlpZNw8G957my2jDsA6A3wb/DGkz/7hz9Orsq7DDOCs/CFf//JjmYHn9BBGToN2G+u9MguHFAoapD9FX0xj+ZH2uEjK8U0Iy95zM54tiwIzdRA1GOL7WkI8EvJcf4lGluesEgvR24xuuqrTtdlTsBalQqS2RFBVLfLYfXpNR1uyN4r1zhgN+Y8iuZsDcSM8ms+4wkZqP5bqcq1m3N7887QFdh6TJajJ263Y0OW6vnMA+DEcB2jBMN1XUtMLP3jfLaQfzA81qRiJ0Mf8u2ZwQxQz4h88oVo8H+qpirkpfma/zibrsKlwyDYgAA/v+tUh5YDsOI//+/aX77S/faX9cv/+bA9gb3vxGBAXiEJHPlKxEvpGOnIcJ2Yq/847vyyzqUmn/8YyeygGMBj/u607XyEZ75ZDfIAYscFKKrkHKiNCGLyCQygmqFtodF5rqM8hr+8DEl8cTXABzQsmMtR+7gl49u53dSclc9O+/FewM8O9+khv4V8vZQvs+sjLG6ZwCup1dYcy4au/T+lPi0XIGje0N6DBMA4wERoIqaUVtV63Pu9snCoLQPhdDOUj18sBdXf2jo03a5Xjp5dHwt0RHBiDnFLm52vq9gn4+bM/XuYc30fycI/djFzQ3B86jC7qMu81LSUEsFYTzugxInvl/DAYSrHeeXCtVmtfAaw6+iSESf5LK9LjkCMFHA9AgJ+k0jWAcvzMH1FZeGHlkLVUAl4Qe0xQ06oKpYqBktKEcGT0uRKllD0EYD/925m5r9YvCFw2C5gC2ROCvXzlCNeBddECmBzD6lAcPQND+TUOQm9nKgBRE1oaZjcRV0SOnpKECnWdLwTUTgwDhH9TVqczjggF4q/Nh7hELqn7AEfSQ36aXjuAoyesC+y2l5DZI/fhi24SNvkY8qIW7zwoG3xdjwuG/bBOEBrK6VAV5iFw4naHlLFva012N3Hn87uXP/E2kGnC5vbzP7Tvg2il7WFpT8JHZR7pHcvgCYC3FliQc8s7bWk/UljLIfMd5X0IbQN4DnrwX+q2eZRVQQLnvD8RyqKCo4buow+MMMykgD9e9U9ZNNtOpGsZiRJoRjb/AIDIWNRLYzRNeMfApOxqd8DdJmjFuvxr7Yv17aM4ItJ/F2lFcuR/xdNwUofo7NTmvfCty9+6csWBBQHwo5esQZpN2tYqpAAAA=);
@@ -602,7 +604,7 @@ html.winter{--bg:#eef5fa;--ink:#152e43;--text:#2b4457;--muted:#536a7a;--line:#d9
 .winter{
  --paper-grain:url("data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'184' height%3D'184'%3E%3Cfilter id%3D'g' x%3D'0' y%3D'0' width%3D'100%25' height%3D'100%25'%3E%3CfeTurbulence type%3D'fractalNoise' baseFrequency%3D'.42 .58' numOctaves%3D'3' stitchTiles%3D'stitch' seed%3D'17'%2F%3E%3CfeColorMatrix values%3D'0 0 0 0 .39 0 0 0 0 .27 0 0 0 0 .16 .19 0 0 0 -.078'%2F%3E%3C%2Ffilter%3E%3Crect width%3D'184' height%3D'184' filter%3D'url(%23g)'%2F%3E%3C%2Fsvg%3E");
  --fibres:url("data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'254' height%3D'241' fill%3D'none' stroke-linecap%3D'round'%3E%3Cpath stroke%3D'%23905f2e' opacity%3D'.14' stroke-width%3D'.78' d%3D'M8 29q4 2 7 1M49 20l-3 2M65 36q5-2 8 0M119 8l3 2M152 32q0-2 6-4M190 12l-3 1M210 53q3 1 4-1M248 22l-6 3M15 76l1 3M50 51l4 1M82 88q7-1 9-4M108 51l3 4M131 77l4-1M175  60l-4 2M235 94l-2 1M192 108q4 3 8 1M10 132q4-4 7-3M44 106l6-2M74 150l-3 2M96 123l2 2M121 114q2-3 7-2M168 138l-2-4M210 162l-6 2M241 128l3 1M27 193l-7 2M32 154l5-2M52 175l3 2M99 193q1-4 5-5M139 159l-3 2M174 187l7-2M229 181l3 3M8 228l5 1M69 220l-4 2M116 207l1 3M132 233q5 1 6-1M190 219l4 1M223 207l5-3M28 48q3-3 8-2M149 101q2 2 6 1M63 202l2-1M91 15l2 1M206 144l3-2M109 162l1 2M30 88l2 1M220 74l2-1M183 161q3-1 5-4'%2F%3E%3Cpath stroke%3D'%23fff' opacity%3D'.85' d%3D'M65 37q5-2 8 0M82 89q7-1 9-4M10 133q4-4 7-3M174 188l7-2M99 194q1-4 5-5M209 54l5 1M50 52l4 1M132 234l6-1'%2F%3E%3C%2Fsvg%3E");
- --pulp:var(--fibres),var(--paper-grain),#fffcf8 var(--ivory-wash) center/100% 100% no-repeat;
+ --pulp:var(--paper-tiles,var(--fibres),var(--paper-grain)),#fffcf8 var(--ivory-wash) center/100% 100% no-repeat;
  --leaf-edge:inset 1px 1px #ffffffed,inset -1px -1px #ab7d3912,0 1px #d2c3a7,0 2px #fffbeb,0 3px #dfd3bf,0 4px #fff6e5,0 5px #b5afa4;
  --weave:repeating-linear-gradient(36deg,#fff3d72b 0 1px,#57332112 1px 2px,transparent 2px 4px);
  --rip:polygon(0 9%,2% 0,27% 3%,56% 0,85% 3%,100% 0,98% 18%,100% 31%,98.5% 48%,100% 66%,98% 80%,100% 98%,68% 96%,42% 100%,18% 98%,0 100%,1.5% 84%,0 69%,1.5% 51%,0 30%,1% 21%)}
@@ -706,7 +708,7 @@ html.winter{--bg:#eef5fa;--ink:#152e43;--text:#2b4457;--muted:#536a7a;--line:#d9
 
 /* Preserve the grain and the warm edge on handheld screens, with fewer full-area layers. */
 @media(max-width:760px){
- .winter{--pulp:var(--fibres),var(--paper-grain),#fffcf8}
+ .winter{--pulp:var(--paper-tiles,var(--fibres),var(--paper-grain)),#fffcf8}
  .winter .nightSky{background:#143450 var(--ice-wash) center/100% 100% no-repeat}
 }
 
@@ -793,6 +795,16 @@ html.winter{--bg:#eef5fa;--ink:#152e43;--text:#2b4457;--muted:#536a7a;--line:#d9
  @keyframes openBook{from{opacity:0;translate:0 7px;scale:.982}}
  #toast{transition:opacity .17s,translate .22s ease-out}
  #toast:not(.show){translate:0 6px}
+}
+
+/* While paging, let the browser reuse the paper and the footer separately. */
+@media(min-width:961px) and (max-resolution:2dppx){
+ @supports not (-webkit-nbsp-mode:space){
+  [data-motion] .sheet:has(.memo[hidden]):has(.solution:not([open])) :is(.solution,.grading){will-change:transform}
+ }
+}
+@supports(-webkit-nbsp-mode:space){
+ .winter .sheet{box-shadow:0 2px 4px #193a3105,0 10px 15px #193a3109}
 }
 .point,.star{position:relative}
 .scoreFX{position:absolute;inset:0;pointer-events:none;border-radius:inherit;isolation:isolate}
@@ -932,7 +944,7 @@ main>.tabs a{touch-action:manipulation}
 }
 @media(min-width:961px) and (max-resolution:2dppx){
  @supports not (-webkit-nbsp-mode:space){
- .sheet:has(.memo[hidden]):has(.solution:not([open]))>.paperStock,.workspace .navigator{will-change:transform}
+ [data-motion] .sheet:has(.memo[hidden]):has(.solution:not([open]))>.paperStock,[data-motion] .workspace .navigator{will-change:transform}
  }
 }</style>
 <!-- KaTeX
@@ -1417,6 +1429,7 @@ function switchNick(name,merge){
  }catch{nick=prev;return toast('无法读取存档，请检查浏览器存储')}
  version++;busy=false;dirty=false;clearTimeout(syncTimer);trail=[];restore=null;
  positions={};recent={};dialog.close();status('连接中');go('home');
+ resetPoll();
  if(nick){syncNow();noteStore.retry()}
 }
 document.addEventListener('submit',e=>{
@@ -1456,7 +1469,7 @@ async function syncNow(){
    const key='t-'+q.topic;
    state.decks[key]={label:topics[q.topic].name,ids:topicQs(q.topic).map(x=>x.id),cursor:q.id,time:last.time};state.last=key
   }
-  localStorage.setItem(cacheKey(),JSON.stringify(state));status('已同步');
+  localStorage.setItem(cacheKey(),JSON.stringify(state));lastOK=Date.now();status('已同步');
   if(before!==JSON.stringify([state.history,state.stars,state.last])&&!dialog.open){
    if(active){
     // An acknowledgement or unrelated history update must not remount the
@@ -1478,9 +1491,40 @@ async function syncNow(){
  }catch{if(v===version)status('待同步')}
  finally{clearTimeout(timer);if(v===version){busy=false;if(dirty)schedule()}}
 }
-window.addEventListener('online',syncNow);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden||dirty)syncNow()});
-setInterval(()=>{if(!document.hidden)syncNow()},45000)
+// One clock for passive pulls. Edits still use the independent 350/700 ms
+// upload paths. Resume and failed uploads never wait for the quiet period.
+let pollTimer,quiet=false,lastUse=0,lastPull=0,lastOK=0;
+const activePeriod=45000,quietPeriod=180000;
+function armPoll(delay){
+ clearTimeout(pollTimer);
+ if(nick&&!document.hidden)pollTimer=setTimeout(poll,delay)
+}
+function resetPoll(){
+ quiet=false;lastPull=lastUse=Date.now();lastOK=0;
+ armPoll(activePeriod)
+}
+function poll(){
+ if(!nick||document.hidden)return;
+ const now=Date.now(),idle=now-lastUse;
+ if(idle>=activePeriod&&statusText==='已同步'&&!dirty&&!noteStore.needsRetry()&&now-lastPull<quietPeriod){
+  quiet=true;armPoll(quietPeriod-(now-lastPull));return
+ }
+ quiet=false;lastPull=now;
+ // Skip only a very recent acknowledgement. Counting 45 s from the end
+ // of a request would skip every other poll due to network latency.
+ if(dirty||statusText!=='已同步'||now-lastOK>=10000||now<lastOK)syncNow();
+ noteStore.retry(false);
+ armPoll(activePeriod)
+}
+function activityForSync(){
+ if(!nick||document.hidden)return;
+ lastUse=Date.now();
+ if(quiet){quiet=false;armPoll(Math.max(1000,activePeriod-(lastUse-lastPull)))}
+}
+for(const type of ['pointerdown','keydown','scroll','input','hashchange'])addEventListener(type,activityForSync,{capture:true,passive:true});
+window.addEventListener('online',()=>{resetPoll();syncNow()});
+document.addEventListener('visibilitychange',()=>{resetPoll();if(!document.hidden||dirty)syncNow()});
+resetPoll()
 const lessons=Object.values(topics),chapters=[1,2,3],byId=Object.fromEntries(bank.map(q=>[q.id,q]));
 const storage=course.storageKey;
 const empty=()=>({scores:{},stars:{},decks:{},seen:{},history:[],fig:{},last:null,filter:{}});
@@ -1850,7 +1894,7 @@ const noteStore=(()=>{
   // The authoritative local copy is in IndexedDB. Never evict unsaved work.
   if(cache.size>=12&&!writes&&!failedWrite){
    for(const [k,item] of cache){
-    if(item===notes.current||item.dirty||item.busy||item.conflict||item.noDB||item.pending.length)continue;
+    if(item===notes.current||item.dirty||item.busy||item.pendingSave||item.conflict||item.noDB||item.pending.length)continue;
     cache.delete(k);
     if(cache.size<12)break
    }
@@ -1899,11 +1943,19 @@ const noteStore=(()=>{
    n.failed=false
   }
  }
- function change(n){
-  n.serial++;n.dirty=!!n.name;n.updated=Date.now();
+ // A text edit need not serialize an entire sketch on every keystroke.
+ // Bound the delay, and flush on blur, leave, pagehide and tab suspension.
+ function flush(n){
+  if(!n?.pendingSave)return;
+  clearTimeout(n.pendingSave);n.pendingSave=0;
   const serial=n.serial;
+  persist(n).then(ok=>{if(ok&&!n.name&&serial===n.serial)signal(n,'本机已保存')})
+ }
+ function change(n,typing=false){
+  n.serial++;n.dirty=!!n.name;n.updated=Date.now();
   signal(n,n.conflict?'版本不同 · 处理':n.name?'待同步':'保存中');
-  persist(n).then(ok=>{if(ok&&!n.name&&serial===n.serial)signal(n,'本机已保存')});
+  if(!n.pendingSave)n.pendingSave=setTimeout(()=>flush(n),250);
+  if(!typing||!n.doc.ink.length)flush(n);
   clearTimeout(n.timer);if(n.name)n.timer=setTimeout(()=>sync(n),700)
  }
  async function attach(n,file,photo){
@@ -1951,14 +2003,19 @@ const noteStore=(()=>{
  async function retry(scan=true){
   const name=nick;if(!name)return;
   const pending=scan?await localNotes(name):cache.values();
-  for(const d of pending)if(d.name===name&&d.dirty&&!d.busy)await sync(acquire(name,d.id));
-  if(notes.current?.name===name&&!notes.current.dirty)sync(notes.current)
+  const current=notes.current;
+  let uploaded=false;
+  for(const d of pending)if(d.name===name&&d.dirty&&!d.busy){
+   if(d.id===current?.id)uploaded=true;
+   await sync(acquire(name,d.id))
+  }
+  if(!uploaded&&current?.name===name&&current===notes.current&&!current.dirty)sync(current)
  }
  addEventListener('online',retry);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)retry()});
- setInterval(()=>{if(!document.hidden&&nick)retry(false)},45000);
- const canRefresh=()=>!failedWrite&&!writes&&![...cache.values()].some(n=>n.dirty||n.busy||n.conflict);
- return {has,acquire,sync,change,attach,file,index,retry,canRefresh}
+ const needsRetry=()=>[...cache.values()].some(n=>n.name===nick&&!n.conflict&&(n.dirty||n===notes.current&&n.status==='离线 · 重试'));
+ const canRefresh=()=>!failedWrite&&!writes&&![...cache.values()].some(n=>n.dirty||n.pendingSave||n.busy||n.conflict);
+ return {has,acquire,sync,change,flush,attach,file,index,retry,needsRetry,canRefresh}
 })();
 // Coordinates are in a 1000 × 680 paper space; display size never changes saved strokes.
 function inkBoard(root,n,onEdit){
@@ -1977,11 +2034,11 @@ function inkBoard(root,n,onEdit){
   panel.querySelector('[data-undo]').disabled=!data().length;
   panel.querySelector('[data-redo]').disabled=!redo.length
  }
- function draw(ctx,s,from=0){
+ function draw(ctx,s,from=0,preview=false){
   const p=s.p,w=s.w||4;
   ctx.save();ctx.lineWidth=w;ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=s.color;
   if(s.tool==='erase')ctx.globalCompositeOperation='destination-out';
-  if(s.tool==='marker')ctx.globalAlpha=.29;
+  if(s.tool==='marker'&&!preview)ctx.globalAlpha=.29;
   if(!from&&p.length===3){ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0]+.02,p[1]);ctx.stroke()}
   if(s.tool!=='brush'){ctx.beginPath();ctx.moveTo(p[from],p[from+1])}
   for(let j=from+3;j<p.length;j+=3){
@@ -1995,19 +2052,31 @@ function inkBoard(root,n,onEdit){
  }
  // Drop backing stores explicitly on iPad. Keep the vector strokes in the note.
  function discard(c){c.width=c.height=0;c.remove()}
- function releasePages(){while(sheets.lastChild)discard(sheets.lastChild)}
+ // Keep vector data in paper coordinates. Size each backing store to the
+ // display it serves; zooming replays the original points at the new size.
+ const paperWidth=()=>Math.min(1500,Math.ceil((sheets.clientWidth||1500)*devicePixelRatio/25)*25);
+ const resize=typeof ResizeObserver==='function'?new ResizeObserver(()=>{
+  if(!stroke&&sheets.firstChild&&sheets.clientWidth&&sheets.firstChild.width!==paperWidth())repaint()
+ }):null;
+ function releasePages(){resize?.disconnect();while(sheets.lastChild)discard(sheets.lastChild)}
  function repaint(changedPage){
-  const count=Math.min(10,Math.max(page,...data().map(s=>s.page||0))+1);
+  const pixels=paperWidth();
+  let last=page;
+  for(const s of data())last=Math.max(last,s.page||0);
+  const count=Math.min(10,last+1);
+  resize?.observe(sheets);
   while(sheets.children.length>count)discard(sheets.lastChild);
   for(let i=0;i<count;i++){
    let c=sheets.children[i];
-   if(c&&changedPage!==undefined&&changedPage!==i)continue;
+   if(c&&c.width===pixels&&changedPage!==undefined&&changedPage!==i)continue;
    if(!c){
-    c=document.createElement('canvas');c.width=1500;c.height=1020;c.dataset.page=i;c.setAttribute('aria-label','空白书写纸 '+(i+1));
+    c=document.createElement('canvas');c.dataset.page=i;c.setAttribute('aria-label','空白书写纸 '+(i+1));
     sheets.append(c)
    }
    const ctx=c.getContext('2d');
-   ctx.setTransform(1.5,0,0,1.5,0,0);ctx.clearRect(0,0,1000,680);
+   if(c.width!==pixels||c.height!==Math.round(pixels*.68)){c.width=pixels;c.height=Math.round(pixels*.68)}
+   else ctx.clearRect(0,0,1000,680);
+   ctx.setTransform(c.width/1000,0,0,c.height/680,0,0);
    for(const s of data())if((s.page||0)===i)draw(ctx,s)
   }
   buttons()
@@ -2021,8 +2090,9 @@ function inkBoard(root,n,onEdit){
  }
  function paint(){
   frame=0;if(!stroke)return;
-  if(stroke.tool==='marker'){ptr.ctx.clearRect(0,0,1000,680);draw(ptr.ctx,stroke)}
-  else draw(ptr.ctx,stroke,ptr.from);
+  // Keep the preview opaque internally; layer opacity prevents doubled
+  // alpha where segments overlap. Append only samples since the last paint.
+  draw(ptr.ctx,stroke,ptr.from,!!ptr.layer);
   ptr.from=stroke.p.length-3
  }
  function end(e){
@@ -2030,9 +2100,11 @@ function inkBoard(root,n,onEdit){
   if(e?.type==='pointerup')point(e);
   cancelAnimationFrame(frame);paint();
   if(ptr.layer){
-   ptr.canvas.getContext('2d').drawImage(ptr.layer,0,0,1000,680);discard(ptr.layer)
+   // Commit the vector once for exactly the same joins on undo and reload.
+   draw(ptr.canvas.getContext('2d'),stroke);discard(ptr.layer)
   }
-  data().push(stroke);stroke=null;ptr=null;redo=[];buttons();onEdit()
+  data().push(stroke);stroke=null;ptr=null;redo=[];buttons();onEdit();
+  if(sheets.clientWidth&&sheets.firstChild?.width!==paperWidth())repaint()
  }
  sheets.addEventListener('pointerdown',e=>{
   const c=e.target;
@@ -2043,7 +2115,7 @@ function inkBoard(root,n,onEdit){
   ptr={canvas:c,id:e.pointerId,rect:c.getBoundingClientRect(),ctx:c.getContext('2d'),from:0};
   if(t==='marker'){
    const layer=ptr.layer=c.cloneNode();layer.className='inklayer';layer.style.top=c.offsetTop+'px';sheets.append(layer);
-   ptr.ctx=layer.getContext('2d');ptr.ctx.scale(1.5,1.5)
+   layer.style.opacity='.29';ptr.ctx=layer.getContext('2d');ptr.ctx.scale(c.width/1000,c.height/680)
   }
   point(e);frame=requestAnimationFrame(paint)
  });
@@ -2067,7 +2139,7 @@ function inkBoard(root,n,onEdit){
    if(sheets.children.length>=10)return toast('每题最多 10 页手写纸');
    page=sheets.children.length;repaint(page);sheets.lastChild.scrollIntoView({block:'center'})
   }
-  if('wide'in a)root.classList.toggle('wide');
+  if('wide'in a){root.classList.toggle('wide');if(!resize)repaint()}
   if('finish'in a)stop();
   controls()
  };
@@ -2124,6 +2196,11 @@ const notes=(()=>{
  }
  function fit(){
   const el=$('.memo textarea');if(!el||el.closest('[hidden]'))return;
+  if(CSS.supports('field-sizing','content')&&!el.value.includes('\u0305')){
+   if(el.style.height)el.style.height='';
+   if(el.classList.contains('hasBars'))paintBars(el);
+   return
+  }
   const box=el.parentElement;box.style.minHeight=box.offsetHeight+'px';
   el.style.height='auto';el.style.height=el.scrollHeight+4+'px';box.style.minHeight='';paintBars(el)
  }
@@ -2180,7 +2257,8 @@ const notes=(()=>{
   let folded=false;
   try{folded=localStorage.getItem(key)==='1'&&noteStore.has(n.doc)}catch{}
   fold(folded)
-  el.oninput=()=>{n.doc.text=el.value;fit();noteStore.change(n)};
+  el.oninput=()=>{n.doc.text=el.value;fit();noteStore.change(n,true)};
+  el.onblur=()=>noteStore.flush(n);
   el.onfocus=()=>{board.stop();root.querySelector('[data-mode=type]').setAttribute('aria-pressed','true')};
   const add=async(files,photo)=>{
    for(const f of files)try{await noteStore.attach(n,f,photo)}catch(e){toast(e.message||'附件未保存')}
@@ -2225,7 +2303,8 @@ const notes=(()=>{
   $('.annotate').classList.toggle('filled',has);
   if(has&&$('.memo').hidden){open(n);return}
   if($('.memo').hidden)return;
-  $('.memoStatus').textContent=n.status||(n.name?'同步中':'本机保存');
+  const label=$('.memoStatus'),next=n.status||(n.name?'同步中':'本机保存');
+  if(label.textContent!==next)label.textContent=next;
   if(changed){
    const el=$('.memo textarea');
    if(el.value!==n.doc.text){el.value=n.doc.text;fit()}
@@ -2236,7 +2315,7 @@ const notes=(()=>{
  function leave(){
   instance++;if(!currentNote)return;
   clearTimeout(currentNote.readTimer);
-  board?.stop();board?.releasePages();
+  board?.stop();board?.releasePages();noteStore.flush(currentNote);
   if(currentNote.dirty)noteStore.sync(currentNote);
   board=null;release();currentNote=null
  }
@@ -2261,7 +2340,7 @@ const notes=(()=>{
    else n.readTimer=setTimeout(()=>{if(currentNote===n&&!n.dirty)noteStore.sync(n)},150)
   }
  }
- function flush(){board?.end();if(currentNote?.dirty)noteStore.sync(currentNote)}
+ function flush(){board?.end();noteStore.flush(currentNote);if(currentNote?.dirty)noteStore.sync(currentNote)}
  addEventListener('pagehide',flush);
  addEventListener('resize',fit);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
@@ -2290,13 +2369,17 @@ function watchRelease(){
    sessionStorage.setItem(key,JSON.stringify(previous))
   }
  }catch{return}
- let last=0,activity=Date.now(),waiting='',checking=false;
+ let last=0,activity=Date.now(),waiting='',checking=false,retryTimer;
  const pointers=new Set();
  function touch(){activity=Date.now()}
  for(const type of ['keydown','input','scroll','wheel','focusin','hashchange'])addEventListener(type,touch,true);
  addEventListener('pointerdown',e=>{pointers.add(e.pointerId);touch()},true);
  for(const type of ['pointerup','pointercancel'])addEventListener(type,e=>{pointers.delete(e.pointerId);touch()},true);
  addEventListener('blur',()=>pointers.clear());
+ function tryUpdate(){
+  apply();
+  if(waiting&&!document.hidden)retryTimer=setTimeout(tryUpdate,3000)
+ }
  function apply(){
   if(!waiting||checking||document.hidden||!navigator.onLine||Date.now()-activity<45000)return;
   if(saveFailed||busy||dirty||locked||dialog.open||transition||pointers.size||!noteStore.canRefresh())return;
@@ -2332,14 +2415,17 @@ function watchRelease(){
    if(!next||next===build){waiting='';return}
    if(previous&&Date.now()-previous.time<1800000&&[previous.from,previous.to].includes(next))return;
    if(next!==waiting){waiting=next;touch();toast('发现新版，空闲时将自动更新并返回当前位置')}
-  }catch{waiting=''}finally{clearTimeout(timer);checking=false}
+  }catch{waiting=''}finally{
+   clearTimeout(timer);checking=false;
+   clearTimeout(retryTimer);
+   if(waiting&&!document.hidden)retryTimer=setTimeout(tryUpdate,3000)
+  }
  }
  addEventListener('offline',()=>{waiting='';last=0});
- function resume(){touch();check()}
+ function resume(){touch();check();clearTimeout(retryTimer);if(waiting)retryTimer=setTimeout(tryUpdate,3000)}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)resume()});
  for(const type of ['pageshow','online'])addEventListener(type,resume);
  setInterval(check,300000);
- setInterval(apply,3000);
  check()
 }
 // Motion studies: loktar00/JQuery-Snowfall, catdad/canvas-confetti, mojs/mojs.
@@ -2375,9 +2461,38 @@ let skyTimer,glimmer=()=>{};
 function meteorsAllowed(){
  return isWinter()&&!document.hidden&&!stillSky.matches&&!!Element.prototype.animate
 }
+// Only ambient art joins these ticks. Keep typing, ink, route motion
+// and button feedback independent. Empty slots do not start a timer.
+const scenery=(()=>{
+ const queue=new Map();
+ let timer=0,due=Infinity;
+ function schedule(){
+  let next=Infinity;
+  for(const at of queue.values())next=Math.min(next,at);
+  if(next===due)return;
+  clearTimeout(timer);due=next;
+  if(next<Infinity)timer=setTimeout(tick,Math.max(0,next-performance.now()))
+ }
+ function tick(){
+  due=Infinity;
+  const now=performance.now();
+  const ready=[];
+  for(const [fn,at] of queue)if(at<=now+9){queue.delete(fn);ready.push(fn)}
+  for(const fn of ready)fn();
+  schedule()
+ }
+ return {
+  add(fn,ms){
+   const at=performance.now()+ms;
+   queue.set(fn,Math.round(at/32)*32);
+   schedule();return fn
+  },
+  cancel(fn){if(queue.delete(fn))schedule()}
+ }
+})();
 // Fade the original stars down and back to their resting brightness.
 // There is no additive glow, even at the peak of the cycle.
-let lightsTimer,cycle=0;
+let lightsTimer,cycle=0,beat=0;
 let dimTimer,dimmed=[];
 // WebKit can invalidate the entire SVG for an opacity update. Blend back
 // the matching pixels of the cached sky only inside each small star's box.
@@ -2390,17 +2505,22 @@ function shadeStar({group,r},sky,backdrop,d){
  c.setAttribute('aria-hidden','true');c.className='starShade';
  const ctx=c.getContext('2d');
  if(!ctx)return opacity=>{group.style.opacity=opacity===1?'':opacity};
+ // Read this window of sky once. Sampling a large accelerated canvas
+ // for every opacity change can stall the whole graphics queue on WebKit.
+ const patch=document.createElement('canvas');
+ patch.width=c.width;patch.height=c.height;
+ patch.getContext('2d').drawImage(backdrop,x,y,c.width,c.height,0,0,c.width,c.height);
  sky.after(c);
  return opacity=>{
   if(opacity===1||!backdrop.isConnected){c.remove();c.width=c.height=0;return}
   ctx.clearRect(0,0,c.width,c.height);
   ctx.globalAlpha=1-opacity;
-  ctx.drawImage(backdrop,x,y,c.width,c.height,0,0,c.width,c.height)
+  ctx.drawImage(patch,0,0)
  }
 }
 function releaseLights(){
  clearTimeout(lightsTimer);
- clearTimeout(dimTimer);
+ scenery.cancel(dimTimer);
  for(const adjust of dimmed)adjust(1);
  dimmed=[]
 }
@@ -2409,6 +2529,7 @@ function shine(){
  releaseLights();
  if(!meteorsAllowed())return;
  lightsTimer=setTimeout(shine,3000);
+ if(++beat%3===2)glimmer();
  const sky=$('.nightSky');
  if(!sky||document.querySelector('dialog[open]'))return;
  const spots=[];
@@ -2418,20 +2539,29 @@ function shine(){
  }
  if(!spots.length)return;
  const backdrop=$('.frozenSky'),d=backdrop?backdrop.width/sky.clientWidth:1;
- dimmed=Array.from({length:Math.min(spots.length,3)},(_,i)=>shadeStar(spots[(cycle+i)%spots.length],sky,backdrop,d));
- cycle++;
+ // Pick neighbouring points. Some compositors repaint the enclosing
+ // rectangle of every changed star, even when most of it is static paper.
+ const center=spots[cycle++%spots.length].r;
+ const distance=({r})=>Math.hypot(r.x-center.x,r.y-center.y);
+ const cluster=spots.sort((a,b)=>distance(a)-distance(b)).slice(0,3);
+ dimmed=cluster.map(s=>shadeStar(s,sky,backdrop,d));
+ // These points sample an eased dip, with a short dwell at the minimum.
+ // Align paint times with the lamps and the kitten. If the browser stalls,
+ // resume from the right part of the curve instead of replaying old frames.
  const start=performance.now();
+ const accent=beat%3===2;
+ const phases=accent?[64,128,192,288,352,416]:[64,128,224,288];
+ const levels=accent?[.865,.568,.38,.568,.865,1]:[.72,.38,.72,1];
+ let phase=0;
  function fade(){
   const age=performance.now()-start;
-  if(age>=650){
-   for(const adjust of dimmed)adjust(1);
-   dimmed=[];return
-  }
-  const amount=Math.sin(Math.PI*age/650)**2;
-  for(const adjust of dimmed)adjust(1-.62*amount);
-  dimTimer=setTimeout(fade,Math.abs(Math.sin(2*Math.PI*age/650))>.58?48:72)
+  while(phase+1<phases.length&&phases[phase+1]<=age+8)phase++;
+  const value=levels[phase++];
+  for(const adjust of dimmed)adjust(value);
+  if(phase===phases.length){dimmed=[];return}
+  dimTimer=scenery.add(fade,Math.max(20,phases[phase]-age))
  }
- dimTimer=setTimeout(fade,64)
+ dimTimer=scenery.add(fade,phases[0])
 }
 function meteorShower(){
  clearTimeout(skyTimer);
@@ -2447,6 +2577,16 @@ function meteorShower(){
   }
   return [w*(.25+.5*Math.random()),top+12]
  };
+ // An opaque sheet can cover most of a trail. Measure once and discard
+ // the occlusion map on scroll, resize or a content change during flight.
+ const covers=Array.from(document.querySelectorAll('.paperStock,.navbox,.reading,.chapter,.tile'),el=>el.getBoundingClientRect())
+  .filter(r=>r.right>0&&r.bottom>0&&r.top<h&&r.left<w);
+ let occluded=!!covers.length;
+ const invalidate=()=>{occluded=false};
+ const changes=new MutationObserver(invalidate);
+ if(occluded)changes.observe(main,{childList:true,subtree:true,attributes:true,attributeFilter:['open','hidden','class']});
+ window.addEventListener('scroll',invalidate,{passive:true,capture:true});
+ window.addEventListener('resize',invalidate);
  const streaks=[];
  const count=w<600?1:2+Math.floor(Math.random()*2);
  for(let i=0;i<count;i++){
@@ -2467,7 +2607,9 @@ function meteorShower(){
   const glow=ctx.createRadialGradient(0,0,0,0,0,15);
   glow.addColorStop(0,'#ffffed');glow.addColorStop(.22,'#d7ebffad');glow.addColorStop(1,'#8fd6ff00');
   document.body.append(star);
-  const duration=970+Math.random()*410,delay=i*(235+Math.random()*185);
+  const duration=960+Math.random()*280,delay=i*(122+Math.random()*98);
+  const dx=Math.cos(angle*Math.PI/180),dy=Math.sin(angle*Math.PI/180);
+  let painted=false;
   streaks.push(age=>{
    if(!star.isConnected)return false;
    const t=(age-delay)/duration;
@@ -2475,12 +2617,22 @@ function meteorShower(){
    if(t>=1){star.remove();star.width=star.height=0;return false}
    const rise=t<.42,alpha=rise?t/.42:(1-t)/.58;
    const progress=rise?.48*alpha:1-.52*alpha;
-   ctx.clearRect(0,0,span,32);
+   const scale=.32+alpha*.68;
+   const head=run*(.45-progress),hx=x+head*dx,hy=y+head*dy;
+   const tx=hx+length*scale*dx,ty=hy+length*scale*dy;
+   // Include the full soft halo, tail and the rounded corners of the paper.
+   const hidden=hy+16<top||hy-16>h&&ty>h+2||hx-16>w||tx< -16||
+    (occluded&&!transition&&covers.some(r=>hx>r.left+30&&tx<r.right-17&&ty>r.top+17&&hy<r.bottom-30));
+   if(painted)ctx.clearRect(0,0,span,32);
+   painted=!hidden;
+   if(hidden)return true;
    ctx.save();ctx.translate(16+run*(1-progress),16);
    ctx.globalAlpha=alpha*.92;
-   ctx.scale(.32+alpha*.68,1);
+   ctx.scale(scale,1);
    ctx.fillStyle=glow;ctx.fillRect(-15,-15,30,30);
-   ctx.fillStyle='#ffffed';ctx.beginPath();ctx.arc(0,0,2,0,2*Math.PI);ctx.fill();
+   // Integrate the tiny head along its path so the light stays continuous.
+   const smear=Math.min(3.5,run*14/duration);
+   ctx.fillStyle='#ffffed';ctx.beginPath();ctx.ellipse(0,0,2+smear,2,0,0,2*Math.PI);ctx.fill();
    ctx.fillStyle=trail;ctx.fillRect(0,-.8,length,1.6);
    ctx.restore();return true
   })
@@ -2490,16 +2642,23 @@ function meteorShower(){
   const age=performance.now()-start;
   let more=false;
   for(const show of streaks)if(show(age))more=true;
-  if(more)setTimeout(trailFrame,17)
+  // At each end the whole shower is almost transparent. Keep the
+  // bright part on the fast tick and sample only the faint tails sparsely.
+  if(more)scenery.add(trailFrame,age<150||age>915+(count-1)*160?64:32);
+  else{
+   changes.disconnect();
+   window.removeEventListener('scroll',invalidate,true);
+   window.removeEventListener('resize',invalidate)
+  }
  }
  trailFrame();
- skyTimer=setTimeout(meteorShower,18000+Math.random()*19000)
+ skyTimer=setTimeout(meteorShower,9000*(2+Math.floor(Math.random()*3)))
 }
 function restartSky(){
- clearTimeout(skyTimer);releaseLights();
+ clearTimeout(skyTimer);releaseLights();beat=0;
  if(meteorsAllowed())lightsTimer=setTimeout(shine,3000);
  document.querySelectorAll('.trailLight').forEach(el=>{el.remove();el.width=el.height=0});
- if(meteorsAllowed())skyTimer=setTimeout(meteorShower,4200+Math.random()*2700)
+ if(meteorsAllowed())skyTimer=setTimeout(meteorShower,6000)
 }
 document.addEventListener('visibilitychange',restartSky);
 stillSky.addEventListener?.('change',restartSky);
@@ -2607,24 +2766,47 @@ document.addEventListener('change',e=>{
  }
  header(({quiz:'bank',lesson:'review'})[current.split('/')[0]]||current.split('/')[0])
 });
+// All particles share one tiny transparent surface. Keep the actual button
+// and its text on the original layer, including when the last particle dies.
 function snowBurst(button,star=false){
  if(!button)return;
  button.querySelectorAll('.flake').forEach(el=>el.remove());
- if(!isWinter()||!button.animate||reduced.matches||document.hidden)return;
- const count=star?6:9;
- for(let i=0;i<count;i++){
-  const f=document.createElement('i');
-  f.className=i%2?'flake alt':'flake';f.setAttribute('aria-hidden','true');
-  const tip=i%3===0?'<path d="M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8" fill="currentColor"/>':
-    i%3===1?'<circle r="2.4" fill="currentColor"/>':'<path d="M0-6V6M-5-3L5 3M-5 3L5-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>';
-  f.innerHTML='<svg viewBox="-8 -8 16 16" width="14" height="14">'+tip+'</svg>';
-  f.style.cssText='left:'+(star?'7px':'calc(50% - 7px)')+';top:calc(50% - 7px)';
-  button.insertBefore(f,button.lastChild);
-  const a=(i/(count-1)-.5)*2.9,d=(star?27:32)+10*(i%3);
-  const pos=t=>'translate('+Math.sin(a)*d*t*(innerWidth<440&&!star ? .78 : 1)+'px,'+(-Math.cos(a)*d*t-9+12*t*t*t)+'px) rotate('+i*22*t+'deg) scale('+(1.15-t*.7)+')';
-  const anim=f.animate([{opacity:0,transform:pos(0)},{opacity:1,offset:.29,transform:pos(.63)},{opacity:0,transform:pos(1)}],{id:'spark',duration:470+23*i,easing:'ease-out'});
-  anim.onfinish=anim.oncancel=()=>f.remove()
+ if(!isWinter()||!motionAllowed())return;
+ const c=document.createElement('canvas'),count=star?6:9,small=innerWidth<440&&!star;
+ const half=small?48:62,d=Math.min(devicePixelRatio,2);
+ c.className='flake';c.setAttribute('aria-hidden','true');
+ c.width=Math.ceil(2*half*d);c.height=Math.ceil(78*d);
+ c.style.cssText='opacity:1;max-width:none;left:calc('+(star?'14px':'50%')+' - '+half+'px);top:calc(50% - 65px);width:'+2*half+'px;height:78px';
+ const ctx=c.getContext('2d');if(!ctx)return;
+ ctx.scale(d,d);ctx.translate(half,65);
+ const shapes=[new Path2D('M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8Z'),new Path2D(),new Path2D('M0-6V6M-5-3L5 3M-5 3L5-3')];
+ shapes[1].arc(0,0,2.4,0,Math.PI*2);
+ const flakes=Array.from({length:count},(_,i)=>{
+  const angle=(i/(count-1)-.5)*2.9,reach=(star?27:32)+10*(i%3);
+  return {x:Math.sin(angle)*reach*(small? .78:1),y:-Math.cos(angle)*reach,spin:i*22*Math.PI/180,
+   life:470+23*i,tip:i%3,color:i%2?'#4e9fb2':star?'#fcce70':'#b66527'}
+ });
+ button.insertBefore(c,button.lastChild);
+ const start=performance.now();
+ function tick(){
+  const age=performance.now()-start;
+  if(!c.isConnected||!motionAllowed()||age>=flakes[count-1].life){c.remove();c.width=c.height=0;return}
+  ctx.clearRect(-half,-65,half*2,78);
+  for(const {x,y,spin,life,tip,color} of flakes){
+   if(age>=life)continue;
+   const t=1-(1-age/life)**1.62;
+   const rise=t<.29,alpha=rise?t/.29:(1-t)/.71;
+   const f=rise? .63*alpha:1-.37*alpha,k=.875*(1.15-f*.7);
+   ctx.save();
+   ctx.globalAlpha=alpha;
+   ctx.translate(x*f,y*f-9+12*(rise? .63**3*alpha:1-(1-.63**3)*alpha));ctx.rotate(spin*f);ctx.scale(k,k);
+   if(tip===2){ctx.strokeStyle=color;ctx.lineWidth=1.6;ctx.lineCap='round';ctx.stroke(shapes[tip])}
+   else{ctx.fillStyle=color;ctx.fill(shapes[tip])}
+   ctx.restore()
+  }
+  setTimeout(tick,age<260?16:24)
  }
+ tick()
 }
 // Replay a brief gust on demand without listening to every pointer movement.
 document.addEventListener('click',e=>{
@@ -2857,7 +3039,40 @@ async function prepareAccent(el,cat){
   }
  }
 }
+// Bake the two SVG paper textures once. The tint, margin and deckled
+// edges stay in CSS, so a change in paper height never stretches the grain.
+let tileURL='',paperScale=0;
+async function warmPaper(){
+ if(!isWinter()||document.hidden)return;
+ const scale=Math.min(2,Math.ceil(devicePixelRatio));
+ if(paperScale===scale)return;
+ paperScale=scale;
+ const root=document.documentElement;
+ try{
+  const styles=getComputedStyle(root);
+  const [grain,fibres]=await Promise.all(['--paper-grain','--fibres'].map(async key=>{
+   const img=new Image();
+   img.src=styles.getPropertyValue(key).trim().replace(/^url\(["']?|["']?\)$/g,'');
+   await img.decode();return img
+  }));
+  const tile=document.createElement('canvas'),w=fibres.naturalWidth,h=fibres.naturalHeight;
+  tile.width=w*scale;tile.height=h*scale;
+  const ctx=tile.getContext('2d');
+  ctx.scale(scale,scale);
+  for(let x=0;x<w;x+=grain.width)for(let y=0;y<h;y+=grain.height)ctx.drawImage(grain,x,y);
+  ctx.drawImage(fibres,0,0);
+  const blob=await new Promise(done=>tile.toBlob(done));
+  tile.width=tile.height=0;
+  if(!blob)throw Error('texture unavailable');
+  if(paperScale!==scale)return;
+  const previous=tileURL;
+  tileURL=URL.createObjectURL(blob);
+  root.style.setProperty('--paper-tiles','url("'+tileURL+'") 0 0/'+w+'px '+h+'px');
+  if(previous)URL.revokeObjectURL(previous)
+ }catch{paperScale=0}
+}
 function warmAccents(){
+ warmPaper();
  if(!meteorsAllowed())return;
  for(const el of document.querySelectorAll('.fairy,.snowBank .snooze')){
   prepareAccent(el,el.matches('.snooze')).catch(()=>decorations.delete(el))
@@ -2895,14 +3110,14 @@ if(Element.prototype.animate){
  let timer,frame;
  const accents=[];
  function sleep(){
-  clearTimeout(timer);clearTimeout(frame);
+  clearTimeout(timer);scenery.cancel(frame);
   for(const draw of accents)draw(Infinity);
   accents.length=0
  }
  function pulse(){
   if(!meteorsAllowed())return;
   clearTimeout(timer);
-  timer=setTimeout(pulse,8300+Math.random()*1600);
+  // The sky calls this on every third glint, including meteor showers.
   if(transition||accents.length||document.querySelector('dialog[open],.writing,.memo:focus-within'))return;
   const bulbs=playAccent($('.fairy'),accents);
   const cat=playAccent($('.snowBank .snooze'),accents);
@@ -2930,9 +3145,9 @@ if(Element.prototype.animate){
   run('.wCrown',1160,()=>0,(s,f)=>{s.transform='scale('+(1+.21*f)+') rotate('+6*f+'deg)';s.opacity=1-.22*f});
   const start=performance.now();
   function draw(){
-   const age=performance.now()-start;
+   const age=(performance.now()-start)*1.26;
    for(let i=accents.length-1;i>=0;i--)if(!accents[i](age))accents.splice(i,1);
-   if(accents.length)frame=setTimeout(draw,age>396&&age<682?34:64)
+   if(accents.length)frame=scenery.add(draw,age>400&&age<675?32:age<320?64:96)
   }
   draw()
  }
@@ -2941,9 +3156,8 @@ if(Element.prototype.animate){
  window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(warmAccents,240)});
  function wake(){
   sleep();
-  if(meteorsAllowed()){
-   requestAnimationFrame(warmAccents);timer=setTimeout(pulse,160)
-  }
+  if(isWinter()&&!document.hidden)requestAnimationFrame(warmAccents);
+  if(meteorsAllowed())timer=setTimeout(pulse,160)
  }
  document.addEventListener('visibilitychange',wake);
  document.addEventListener('change',e=>{if(e.target.id==='winterTheme')wake()});
@@ -3018,6 +3232,7 @@ function changePage(){
  const solution=old&&active?$('.solution'):null;
  const delta=solution?old.top-solution.getBoundingClientRect().top:0;
  const stock=solution&&Math.abs(delta)>2?$('.paperStock'):null,depth=stock?.offsetHeight;
+ const clip=stock&&delta<0&&-delta>parseFloat(getComputedStyle($('.problem')).paddingBottom);
  const stacked=stock&&getComputedStyle($('.navigator')).display==='contents';
  const arrow=question?$('.navbox .row [data-do="move:'+direction+'"]'):null;
  const nudgeArrow=!fast&&arrow&&!arrow.matches(':active')&&!arrow.getAnimations().some(a=>a.id==='release');
@@ -3077,7 +3292,7 @@ function changePage(){
   const tail=[solution,$('.grading')];
   if(stacked)tail.push($('.navbox'),$('.help'),$('.revisit'));
   for(const el of tail)animations.push(el.animate([{transform:'translateY('+delta+'px)'},{transform:'translateY(0px)'}],timing));
-  if(delta<0&&-delta>parseFloat(getComputedStyle($('.problem')).paddingBottom))animations.push($('.problem').animate([{clipPath:'inset(0 0 '+(-delta)+'px)'},{clipPath:'inset(0 0 0px)'}],timing))
+  if(clip)animations.push($('.problem').animate([{clipPath:'inset(0 0 '+(-delta)+'px)'},{clipPath:'inset(0 0 0px)'}],timing))
  }
  // Align fast turns to the same display tick. Never reuse an old timeline
  // timestamp after the tab or browser has been idle.
@@ -3124,6 +3339,7 @@ addEventListener('keyup',e=>{if(press?.id===e.key)releasePress()},true);
 addEventListener('blur',releasePress);
 document.addEventListener('focusout',e=>{if(e.target===press?.el)releasePress()});
 function haltMotion(){
+ document.querySelectorAll('canvas.flake').forEach(el=>{el.remove();el.width=el.height=0});
  releasePress();
  stopTurn();
  for(const a of document.getAnimations()){
