@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta name="room-build" content="2391bfcc789ea6c6">
+  <meta name="room-build" content="7dad3ae013c8150f">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>离散数学期末自习室</title>
@@ -473,7 +473,7 @@ html.winter{--bg:#eef5fa;--ink:#152e43;--text:#2b4457;--muted:#536a7a;--line:#d9
 .winter .flake{position:absolute;pointer-events:none;color:#fcce70;z-index:3;line-height:1}
 .winter .star,.winter .point{position:relative}
 .winter .point .flake{color:#b66527}
-.winter .point .flake:nth-child(even),.winter .star .flake:nth-child(even){color:#4e9fb2}
+.winter .flake.alt{color:#4e9fb2}
 .winter .chapter .sprig,.winter .top .sprig{pointer-events:none}
 .winter .navbox .row:first-child strong{color:#23475e}
 .winter .sheet .source:before{content:"❄";color:#407e97;margin-right:6px}
@@ -682,6 +682,8 @@ html.winter{--bg:#eef5fa;--ink:#152e43;--text:#2b4457;--muted:#536a7a;--line:#d9
 
 .trailLight{position:fixed;pointer-events:none;z-index:-2;transform-origin:0 50%;height:1.5px;width:clamp(56px,8vw,135px);background:linear-gradient(90deg,#fffbe1,#bde8ffac 30%,transparent);border-radius:50%}
 .trailLight:before{content:"";display:block;position:absolute;left:-2px;top:-1.5px;width:4px;height:4px;background:#ffffed;box-shadow:0 0 5px #fff,0 0 12px 3px #8fd6ff;border-radius:50%}
+.twinkle{position:fixed;pointer-events:none;z-index:-2;background:radial-gradient(closest-side,#fffbd5 7%,#ffc05769 39%,transparent 100%)}
+.twinkle:before{content:"";position:absolute;inset:9%;background:#fffff0;clip-path:polygon(50% 0,55% 43%,91% 50%,55% 57%,50% 100%,45% 57%,9% 50%,45% 43%)}
 
 
 /* Frosted stationery, polished enamel controls and woven trim. */
@@ -793,12 +795,17 @@ html.winter{--bg:#eef5fa;--ink:#152e43;--text:#2b4457;--muted:#536a7a;--line:#d9
  #toast:not(.show){translate:0 6px}
 }
 .point,.star{position:relative}
+.scoreFX{position:absolute;inset:0;pointer-events:none;border-radius:inherit;isolation:isolate}
 .inkRing{position:absolute;inset:-1px;border:1.5px solid var(--seal,#108875);border-radius:inherit;pointer-events:none;opacity:0}
-.winter .point[aria-pressed=true]{
+.points .point,.points .point:enabled:hover{
+ transition-property:scale,translate,transform,box-shadow;
+ -webkit-tap-highlight-color:transparent
+}
+.winter .points .point[aria-pressed=true],.winter .points .point[aria-pressed=true]:hover:enabled{
  --seal:#18726b;background:linear-gradient(150deg,#25857b,#105958);border-color:#125c54;color:white;
  box-shadow:inset 0 2px 3px #0b344455,inset 0 -1px #d7fffa59,0 1px #fff
 }
-.winter .point[aria-pressed=true]:not(:last-child){
+.winter .points .point[aria-pressed=true]:not(:last-child),.winter .points .point[aria-pressed=true]:not(:last-child):hover:enabled{
  --seal:#bf8037;color:#714015;border-color:#d2a869;background:linear-gradient(140deg,#fff2cf,#f9d99f);
  box-shadow:inset 0 2px 4px #8b4b1a32,inset 0 -1px #fff4d4
 }
@@ -1419,6 +1426,7 @@ async function syncNow(){
   const remote=await res.json();
   if(v!==version||dirty)return;
   const before=JSON.stringify([state.history,state.stars,state.last]);
+  const visible=active&&active.qs.map(q=>[state.scores[q.id],favorite(q)]);
   state.history=remote.history.filter(e=>Object.hasOwn(byId,e.id));
   for(const e of state.history)state.scores[e.id]=e.score;
   for(const e of remote.stars)if(Object.hasOwn(byId,e.id)){
@@ -1432,10 +1440,18 @@ async function syncNow(){
   localStorage.setItem(cacheKey(),JSON.stringify(state));status('已同步');
   if(before!==JSON.stringify([state.history,state.stars,state.last])&&!dialog.open){
    if(active){
-    const item=active.q;
-    $('.star').outerHTML=starButton(item);$('.grading').innerHTML=grading(item);
-    const opened=$('.directory').open;
-    $('.navigator').innerHTML=navigatorHtml();$('.directory').open=opened
+    // An acknowledgement or unrelated history update must not remount the
+    // selected score, replay its transition, or steal focus.
+    const {i,q:item,qs}=active;
+    if(visible[i][1]!==favorite(item))$('.star').outerHTML=starButton(item);
+    if(visible[i][0]!==state.scores[item.id]){
+     $('.score').innerHTML=scoreLabel(item);
+     document.querySelectorAll('.point').forEach((button,n)=>button.setAttribute('aria-pressed',n===state.scores[item.id]))
+    }
+    if(qs.some((q,j)=>visible[j][0]!==state.scores[q.id]||visible[j][1]!==favorite(q))){
+     const opened=$('.directory').open;
+     $('.navigator').innerHTML=navigatorHtml();$('.directory').open=opened
+    }
    }else if(!document.activeElement.matches('input,select')&&!current.startsWith('lesson')){
     const y=scrollY;render();scrollTo(0,y)
    }
@@ -2340,6 +2356,43 @@ let skyTimer,glimmer=()=>{};
 function meteorsAllowed(){
  return isWinter()&&!document.hidden&&!stillSky.matches&&!!Element.prototype.animate
 }
+// A short highlight on exposed stars every three seconds. Leave the
+// underlying star field and paper untouched between glints.
+let lightsTimer,glowTimer,cycle=0;
+function releaseLights(){
+ clearTimeout(lightsTimer);clearTimeout(glowTimer);
+ document.querySelectorAll('.twinkle').forEach(el=>el.remove())
+}
+function shine(){
+ if(!meteorsAllowed())return;
+ lightsTimer=setTimeout(shine,3000);
+ const sky=$('.nightSky');
+ if(!sky||document.querySelector('dialog[open]'))return;
+ const spots=[];
+ for(const star of sky.querySelectorAll('.skySpark')){
+  const r=star.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+  if(x>=0&&x<innerWidth&&y>=0&&y<innerHeight&&document.elementFromPoint(x,y)?.matches('html,body,main,.workspace,.reader,.navigator,.grid,.tabs')){
+   spots.push({x,y,size:Math.min(48,Math.max(22,r.height*2.4))})
+  }
+ }
+ if(!spots.length)spots.push({x:innerWidth*(cycle%2?.85:.15),y:document.querySelector('header').getBoundingClientRect().bottom+12,size:22});
+ const stars=Array.from({length:Math.min(2,spots.length)},(_,i)=>{
+  const {x,y,size}=spots[(cycle+i)%spots.length],el=document.createElement('i');
+  el.className='twinkle';el.setAttribute('aria-hidden','true');
+  el.style.cssText='width:'+size+'px;height:'+size+'px;left:'+(x-size/2)+'px;top:'+(y-size/2)+'px';
+  sky.after(el);return el
+ });
+ cycle++;
+ const start=performance.now();
+ function fade(){
+  const t=(performance.now()-start)/540;
+  if(t>=1){stars.forEach(s=>s.remove());return}
+  const opacity=Math.sin(Math.PI*t)**2;
+  for(const el of stars)el.style.opacity=opacity;
+  glowTimer=setTimeout(fade,40)
+ }
+ fade()
+}
 function meteorShower(){
  clearTimeout(skyTimer);
  if(!meteorsAllowed())return;
@@ -2368,7 +2421,8 @@ function meteorShower(){
  skyTimer=setTimeout(meteorShower,18000+Math.random()*19000)
 }
 function restartSky(){
- clearTimeout(skyTimer);
+ clearTimeout(skyTimer);releaseLights();
+ if(meteorsAllowed())lightsTimer=setTimeout(shine,3000);
  document.querySelectorAll('.trailLight').forEach(el=>el.remove());
  if(meteorsAllowed())skyTimer=setTimeout(meteorShower,4200+Math.random()*2700)
 }
@@ -2482,7 +2536,7 @@ function snowBurst(button,star=false){
  const count=star?6:9;
  for(let i=0;i<count;i++){
   const f=document.createElement('i');
-  f.className='flake';f.setAttribute('aria-hidden','true');
+  f.className=i%2?'flake alt':'flake';f.setAttribute('aria-hidden','true');
   const tip=i%3===0?'<path d="M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8" fill="currentColor"/>':
     i%3===1?'<circle r="2.4" fill="currentColor"/>':'<path d="M0-6V6M-5-3L5 3M-5 3L5-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>';
   f.innerHTML='<svg viewBox="-8 -8 16 16" width="14" height="14">'+tip+'</svg>';
@@ -2702,7 +2756,7 @@ if(Element.prototype.animate){
     a.onfinish=a.oncancel=()=>accents.delete(a)
    })
   };
-  run('.skySpark,.bulb,.wTwinkle',[{opacity:1},{opacity:.58},{opacity:1}],940,i=>(i*71)%240);
+  run('.bulb,.wTwinkle',[{opacity:1},{opacity:.58},{opacity:1}],940,i=>(i*71)%240);
   run('.snooze',[{transform:'none'},{transform:'translateY(-1px) rotate(2.7deg)'},{transform:'none'}],1100);
   run('.blink',[{transform:'scaleY(1)'},{transform:'scaleY(.07)'},{transform:'scaleY(1)'}],245,()=>440);
   run('.vignette .charm',[{transform:'none'},{transform:'rotate(-3deg)'},{transform:'none'}],975,i=>i*90);
@@ -2910,9 +2964,12 @@ function gradeMotion(score){
  if(!motionAllowed())return haltMotion();
  const button=$('.point[aria-pressed=true]'),mark=$('.score span');
  for(const el of document.querySelectorAll('.points .flake,.points .inkRing'))el.remove();
- ring(button);
- if(score===5)snowBurst(button);
- feedback(button,[{scale:'.86'},{scale:'1.065',offset:.58},{scale:'1'}],260);
+ const effects=button.querySelector('.scoreFX');
+ ring(effects);
+ if(score===5)snowBurst(effects);
+ // The button already springs back from its native press. Keep the label
+ // stable while the separate snow and seal animate around it.
+ if(score!==5)feedback(button,[{scale:'.9'},{scale:'1.035',offset:.58},{scale:'1'}],235);
  feedback(mark,score===5?
   [{opacity:0,scale:'1.25',rotate:'-8deg'},{opacity:1,scale:'.94',rotate:'-3deg',offset:.46},{opacity:1,scale:'1',rotate:'0deg'}]:
   [{opacity:.25,translate:'-6px 0'},{opacity:1,translate:'0px 0'}],score===5?300:180);
@@ -3162,7 +3219,7 @@ function scoreLabel(q,corrected=state.scores[q.id]===5&&state.history.some(e=>e.
 }
 function grading(q){
  return row(`<div><strong>自评得分</strong><span class="score" role="status" aria-atomic="true">${scoreLabel(q)}</span></div>`,
- h([0,1,2,3,4,5].map(n=>btn('score:'+n,n,'point','aria-label="'+n+' 分" aria-pressed="'+(state.scores[q.id]===n)+'"')).join(''),'points'))
+ h([0,1,2,3,4,5].map(n=>btn('score:'+n,n+'<span class="scoreFX" aria-hidden="true"></span>','point','aria-label="'+n+' 分" aria-pressed="'+(state.scores[q.id]===n)+'"')).join(''),'points'))
 }
 
 function followingGroup(step=1){
